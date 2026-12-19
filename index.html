@@ -1004,7 +1004,8 @@
       <button class="btn btn-blue" onclick="exportPDF()">📄 طباعة / PDF</button>
       <button class="btn btn-green" onclick="exportAnnualBudgetExcel()">📊 تصدير الميزانية السنوية Excel</button>
       <button class="btn btn-light" onclick="exportAnnualBudgetXBRL()">🧩 تصدير XBRL للتجارة</button>
-      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="مزامنة الشركة الحالية مع Supabase">☁️ مزامنة</button>
+      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
+      <button class="btn btn-green" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة المزامنة</button>
       <button class="btn btn-light" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
       <button class="btn btn-light" onclick="openChangePin()">🔑 الرقم السري</button>
     </div>
@@ -1344,7 +1345,7 @@
           <div class="kpi-num" style="color:#991b1b;" id="budTotalExpenses">KWD 0.000</div>
         </div>
         <div class="kpi-card gold">
-          <div class="kpi-title">صافي الربح النقدي (التحصيل - المصروفات)</div>
+          <div class="kpi-title">صافي الربح / الخسارة النقدية (التحصيل - المصروفات)</div>
           <div class="kpi-num" id="budNetCash">KWD 0.000</div>
         </div>
         <div class="kpi-card">
@@ -1356,11 +1357,11 @@
       <!-- توزيع الأرباح بين الشريكين في الميزانية السنوية -->
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-bottom:16px;">
         <div style="background:#eef4fc; border:2px solid #1e2d6b; border-radius:8px; padding:12px; text-align:center;">
-          <div style="font-size:0.85rem; font-weight:bold; color:#1e2d6b; margin-bottom:4px;">حصة الشريك الأول (51% من صافي الربح)</div>
+          <div style="font-size:0.85rem; font-weight:bold; color:#1e2d6b; margin-bottom:4px;">حصة الشريك الأول (51% من صافي الربح / الخسارة)</div>
           <div style="font-size:1.25rem; font-weight:bold; color:#1e2d6b;" id="budPartner1Share">KWD 0.000</div>
         </div>
         <div style="background:#f9f5eb; border:2px solid #8c6d1f; border-radius:8px; padding:12px; text-align:center;">
-          <div style="font-size:0.85rem; font-weight:bold; color:#8c6d1f; margin-bottom:4px;">حصة الشريك الثاني (49% من صافي الربح)</div>
+          <div style="font-size:0.85rem; font-weight:bold; color:#8c6d1f; margin-bottom:4px;">حصة الشريك الثاني (49% من صافي الربح / الخسارة)</div>
           <div style="font-size:1.25rem; font-weight:bold; color:#8c6d1f;" id="budPartner2Share">KWD 0.000</div>
         </div>
       </div>
@@ -1413,7 +1414,7 @@
       </div>
 
       <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span style="font-weight:bold; color:var(--navy);">إجمالي صافي الربح القابل للتوزيع (<span id="partYearLabel">2026</span> — <span id="partPeriodBadge">كامل السنة (12 شهر)</span>):</span>
+        <span style="font-weight:bold; color:var(--navy);">إجمالي صافي الربح / الخسارة القابلة للتوزيع (<span id="partYearLabel">2026</span> — <span id="partPeriodBadge">كامل السنة (12 شهر)</span>):</span>
         <span style="font-size:1.2rem; font-weight:bold; color:#166534;" id="partTotalNetProfit">KWD 0.000</span>
       </div>
 
@@ -1426,11 +1427,11 @@
               <h3 style="margin:0; color:var(--navy); font-size:1.1rem;">الشريك الأول</h3>
               <span style="background:var(--navy); color:#fff; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:0.95rem;">51%</span>
             </div>
-            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة من الأرباح:</div>
+            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة (ربح / خسارة):</div>
             <div style="font-size:1.65rem; font-weight:bold; color:var(--navy); margin-bottom:14px;" id="partner1AmountCard">KWD 0.000</div>
           </div>
           <div style="background:#ffffff; border-radius:6px; padding:10px; border:1px solid #cbd5e1; font-size:0.85rem; line-height:1.4;">
-            <div><strong>أساس الاحتساب:</strong> صافي الربح النقدي (التحصيل الفعلي − المصروفات) × 51%</div>
+            <div><strong>أساس الاحتساب:</strong> صافي الربح أو الخسارة (التحصيل الفعلي − المصروفات) × 51%</div>
             <div style="margin-top:4px; color:#555;">مُدرج تلقائياً في جدول الميزانية السنوية وملفات Excel و XBRL.</div>
           </div>
         </div>
@@ -1442,11 +1443,11 @@
               <h3 style="margin:0; color:var(--gold); font-size:1.1rem;">الشريك الثاني</h3>
               <span style="background:var(--gold); color:#fff; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:0.95rem;">49%</span>
             </div>
-            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة من الأرباح:</div>
+            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة (ربح / خسارة):</div>
             <div style="font-size:1.65rem; font-weight:bold; color:var(--gold); margin-bottom:14px;" id="partner2AmountCard">KWD 0.000</div>
           </div>
           <div style="background:#ffffff; border-radius:6px; padding:10px; border:1px solid #e6d5a7; font-size:0.85rem; line-height:1.4;">
-            <div><strong>أساس الاحتساب:</strong> صافي الربح النقدي (التحصيل الفعلي − المصروفات) × 49%</div>
+            <div><strong>أساس الاحتساب:</strong> صافي الربح أو الخسارة (التحصيل الفعلي − المصروفات) × 49%</div>
             <div style="margin-top:4px; color:#555;">مُدرج تلقائياً في جدول الميزانية السنوية وملفات Excel و XBRL.</div>
           </div>
         </div>
@@ -1943,6 +1944,7 @@
       showToast(`تم حفظ الفاتورة ${inv.serial} في خانة الفواتير المحفوظة`);
     }
     saveInvoicesList(list);
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
   }
 
   function getPaymentMethodLabel(method) {
@@ -2020,6 +2022,7 @@
       if (!confirm(`هل أنت متأكد من حذف الفاتورة ${serial}؟`)) return;
       const list = getSavedInvoices().filter(x => x.serial !== serial);
       saveInvoicesList(list);
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
       showToast(`تم حذف الفاتورة ${serial}`);
     });
   }
@@ -2115,6 +2118,7 @@
     document.getElementById('expDesc').value = '';
     document.getElementById('expAmount').value = '';
     saveExpensesList(list);
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
     showToast('تم تسجيل المصروف وربطه بالميزانية بنجاح');
   }
 
@@ -2124,6 +2128,7 @@
       const list = getSavedExpenses();
       list.splice(idx, 1);
       saveExpensesList(list);
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
       showToast('تم حذف المصروف');
     });
   }
@@ -2323,9 +2328,8 @@
     let totInv = 0, totSales = 0, totCollected = 0, totRec = 0, totExp = 0, totNet = 0;
     months.forEach(m => {
       m.netCash = m.collected - m.expenses;
-      const distributable = m.netCash > 0 ? m.netCash : 0;
-      m.partner1 = distributable * 0.51;
-      m.partner2 = distributable * 0.49;
+      m.partner1 = m.netCash * 0.51;
+      m.partner2 = m.netCash * 0.49;
       totInv += m.invCount;
       totSales += m.sales;
       totCollected += m.collected;
@@ -2334,9 +2338,8 @@
       totNet += m.netCash;
     });
 
-    const annualDistributable = totNet > 0 ? totNet : 0;
-    const totPartner1 = annualDistributable * 0.51;
-    const totPartner2 = annualDistributable * 0.49;
+    const totPartner1 = totNet * 0.51;
+    const totPartner2 = totNet * 0.49;
 
     return { months, totInv, totSales, totCollected, totRec, totExp, totNet, totPartner1, totPartner2, methodSummary };
   }
@@ -2373,15 +2376,23 @@
     netEl.textContent = formatKWD(data.totNet);
     netEl.style.color = data.totNet >= 0 ? '#166534' : '#991b1b';
 
-    // Update partner shares in Budget & Partners views
-    document.getElementById('budPartner1Share').textContent = formatKWD(data.totPartner1);
-    document.getElementById('budPartner2Share').textContent = formatKWD(data.totPartner2);
+    // Update partner shares in Budget & Partners views (supports profit & loss)
+    const p1BudEl = document.getElementById('budPartner1Share');
+    const p2BudEl = document.getElementById('budPartner2Share');
+    p1BudEl.textContent = formatKWD(data.totPartner1);
+    p2BudEl.textContent = formatKWD(data.totPartner2);
+    p1BudEl.style.color = data.totPartner1 >= 0 ? '#1e2d6b' : '#991b1b';
+    p2BudEl.style.color = data.totPartner2 >= 0 ? '#8c6d1f' : '#991b1b';
     if (document.getElementById('partTotalNetProfit')) {
       const partNetEl = document.getElementById('partTotalNetProfit');
       partNetEl.textContent = formatKWD(data.totNet);
       partNetEl.style.color = data.totNet >= 0 ? '#166534' : '#991b1b';
-      document.getElementById('partner1AmountCard').textContent = formatKWD(data.totPartner1);
-      document.getElementById('partner2AmountCard').textContent = formatKWD(data.totPartner2);
+      const p1Card = document.getElementById('partner1AmountCard');
+      const p2Card = document.getElementById('partner2AmountCard');
+      p1Card.textContent = formatKWD(data.totPartner1);
+      p2Card.textContent = formatKWD(data.totPartner2);
+      p1Card.style.color = data.totPartner1 >= 0 ? '#1e2d6b' : '#991b1b';
+      p2Card.style.color = data.totPartner2 >= 0 ? '#8c6d1f' : '#991b1b';
     }
 
     const tbody = document.getElementById('monthlyBudgetBody');
@@ -2398,8 +2409,8 @@
         <td style="color:#92400e;">${m.receivables.toFixed(3)}</td>
         <td style="color:#991b1b; font-weight:bold;">${m.expenses.toFixed(3)}</td>
         <td style="color:${netColor}; font-weight:bold; background:#f8fafc;">${m.netCash.toFixed(3)}</td>
-        <td style="color:#1e2d6b; font-weight:bold; background:#eef4fc;">${m.partner1.toFixed(3)}</td>
-        <td style="color:#8c6d1f; font-weight:bold; background:#f9f5eb;">${m.partner2.toFixed(3)}</td>
+        <td style="color:${m.partner1 >= 0 ? '#1e2d6b' : '#991b1b'}; font-weight:bold; background:#eef4fc;">${m.partner1.toFixed(3)}</td>
+        <td style="color:${m.partner2 >= 0 ? '#8c6d1f' : '#991b1b'}; font-weight:bold; background:#f9f5eb;">${m.partner2.toFixed(3)}</td>
       `;
       tbody.appendChild(tr);
     });
@@ -2811,6 +2822,7 @@
       logoSrc: pendingLogoDataUrl || DEFAULT_LOGO_SRC
     };
     localStorage.setItem(getCompanyKeys().brand, JSON.stringify(updated));
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
     applyBranding();
     document.getElementById('invSerial').value = getNextSerial();
     refreshAllViews();
@@ -3107,104 +3119,159 @@
     maybeAutoDailyJSON();
   };
 </script>
-  <div id="supabaseModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
-  <div style="background:#fff;color:#111;padding:20px;border-radius:10px;width:92%;max-width:440px;direction:rtl;font-family:inherit;">
-    <h3 style="margin:0 0 12px;">إعدادات السحابة (Supabase)</h3>
-    <label style="display:block;font-size:13px;">Project URL</label>
-    <input id="sbUrlInput" type="text" value="https://smfpndkcmbjfcwkzebsa.supabase.co" style="width:100%;padding:8px;margin:6px 0 12px;box-sizing:border-box;" />
-    <label style="display:block;font-size:13px;">Publishable / Anon Key</label>
-    <input id="sbKeyInput" type="password" placeholder="الصق المفتاح هنا" style="width:100%;padding:8px;margin:6px 0 14px;box-sizing:border-box;" />
+
+<!-- Supabase Cloud Settings Modal (Single Clean Instance) -->
+<div id="supabaseModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;color:#111;padding:22px;border-radius:10px;width:100%;max-width:460px;direction:rtl;border-top:4px solid #1e2d6b;box-shadow:0 12px 30px rgba(0,0,0,0.28);">
+    <h3 style="margin:0 0 10px;color:#1e2d6b;">إعدادات السحابة (Supabase)</h3>
+    <p style="margin:0 0 12px;font-size:0.84rem;color:#555;line-height:1.5;">
+      يتم رفع جميع الشركات والفواتير والمصروفات معاً تحت سجل واحد (<b>all_companies_master</b>) لفتحها من أي جهاز أو آيفون.
+    </p>
+    <label style="display:block;font-size:0.82rem;font-weight:bold;color:#1e2d6b;">Project URL</label>
+    <input id="sbUrlInput" type="text" dir="ltr" value="https://smfpndkcmbjfcwkzebsa.supabase.co" style="width:100%;padding:8px 10px;margin:5px 0 12px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <label style="display:block;font-size:0.82rem;font-weight:bold;color:#1e2d6b;">Publishable / Anon Public Key</label>
+    <input id="sbKeyInput" type="password" dir="ltr" placeholder="sb_publishable_... أو eyJ..." style="width:100%;padding:8px 10px;margin:5px 0 14px;border:1px solid #cbd5e1;border-radius:6px;" />
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;margin-bottom:16px;cursor:pointer;">
+      <input id="sbAutoSyncChk" type="checkbox" checked />
+      تفعيل المزامنة التلقائية مع السحابة عند أي حفظ أو تعديل
+    </label>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#0f766e;color:#fff;border:none;border-radius:6px;">استعادة الكل من السحابة</button>
+      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 استعادة المزامنة</button>
       <div style="display:flex;gap:8px;">
-        <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;">إغلاق</button>
-        <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1d4ed8;color:#fff;border:none;border-radius:6px;">حفظ</button>
+        <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#e2e8f0;color:#1e2d6b;border:none;border-radius:6px;font-weight:bold;">إغلاق</button>
+        <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1e2d6b;color:#fff;border:none;border-radius:6px;font-weight:bold;">حفظ الإعدادات</button>
       </div>
     </div>
   </div>
 </div>
+
 <script>
   const SB_MASTER_ID = 'all_companies_master';
+  let sbAutoSyncTimer = null;
+
+  function getSbConfig() {
+    const url = (localStorage.getItem('sb_url') || 'https://smfpndkcmbjfcwkzebsa.supabase.co').trim().replace(/\/+$/, '');
+    const key = (localStorage.getItem('sb_anon_key') || '').trim();
+    const autoSync = localStorage.getItem('sb_auto_sync') !== '0';
+    return { url, key, autoSync };
+  }
 
   window.openSupabaseSettings = function () {
     const m = document.getElementById('supabaseModal');
     if (!m) return;
-    document.getElementById('sbUrlInput').value = localStorage.getItem('sb_url') || 'https://smfpndkcmbjfcwkzebsa.supabase.co';
-    document.getElementById('sbKeyInput').value = localStorage.getItem('sb_anon_key') || '';
+    const cfg = getSbConfig();
+    document.getElementById('sbUrlInput').value = cfg.url;
+    document.getElementById('sbKeyInput').value = cfg.key;
+    document.getElementById('sbAutoSyncChk').checked = cfg.autoSync;
     m.style.display = 'flex';
   };
+
   window.closeSupabaseSettings = function () {
     const m = document.getElementById('supabaseModal');
     if (m) m.style.display = 'none';
   };
+
   window.saveSupabaseSettings = function () {
     const url = (document.getElementById('sbUrlInput').value || '').trim().replace(/\/+$/, '');
     const key = (document.getElementById('sbKeyInput').value || '').trim();
+    const autoSync = document.getElementById('sbAutoSyncChk').checked;
     localStorage.setItem('sb_url', url);
     localStorage.setItem('sb_anon_key', key);
+    localStorage.setItem('sb_auto_sync', autoSync ? '1' : '0');
     window.closeSupabaseSettings();
-    alert('تم حفظ إعدادات السحابة');
+    showToast('تم حفظ إعدادات السحابة بنجاح');
   };
 
-  window.syncCompanyWithSupabase = async function () {
-    const url = (localStorage.getItem('sb_url') || '').trim().replace(/\/+$/, '');
-    const key = (localStorage.getItem('sb_anon_key') || '').trim();
-    if (!url || !key) {
-      window.openSupabaseSettings();
-      alert('أدخل Project URL والمفتاح أولاً');
+  window.triggerAutoCloudSync = function () {
+    const cfg = getSbConfig();
+    if (!cfg.url || !cfg.key || !cfg.autoSync) return;
+    clearTimeout(sbAutoSyncTimer);
+    sbAutoSyncTimer = setTimeout(() => {
+      window.syncCompanyWithSupabase(true);
+    }, 1200);
+  };
+
+  window.syncCompanyWithSupabase = async function (silent = false) {
+    const cfg = getSbConfig();
+    if (!cfg.url || !cfg.key) {
+      if (!silent) {
+        window.openSupabaseSettings();
+        showToast('أدخل مفتاح Supabase ثم اضغط حفظ');
+      }
       return;
     }
     const snapshot = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && !k.startsWith('sb_')) snapshot[k] = localStorage.getItem(k);
+      if (k && !k.startsWith('sb_')) {
+        snapshot[k] = localStorage.getItem(k);
+      }
     }
-    const res = await fetch(url + '/rest/v1/company_backups?on_conflict=company_id', {
-      method: 'POST',
-      headers: {
-        'apikey': key,
-        'Authorization': 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates,return=minimal'
-      },
-      body: JSON.stringify([{ company_id: SB_MASTER_ID, payload: snapshot, updated_at: new Date().toISOString() }])
-    });
-    if (!res.ok) {
-      alert('فشل الرفع للسحابة: ' + res.status + ' - ' + await res.text());
-      return;
+    try {
+      const res = await fetch(cfg.url + '/rest/v1/company_backups?on_conflict=company_id', {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + cfg.key,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify([{
+          company_id: SB_MASTER_ID,
+          payload: snapshot,
+          updated_at: new Date().toISOString()
+        }])
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        if (!silent) alert('فشل الرفع للسحابة: ' + res.status + ' - ' + txt);
+        return;
+      }
+      if (!silent) showToast('تم رفع جميع الشركات والفواتير إلى السحابة بنجاح');
+    } catch (e) {
+      if (!silent) alert('تعذر الاتصال بـ Supabase: ' + e.message);
     }
-    alert('تم رفع جميع الشركات والفواتير إلى السحابة بنجاح');
   };
 
   window.pullAllFromSupabase = async function () {
-    const url = (localStorage.getItem('sb_url') || '').trim().replace(/\/+$/, '');
-    const key = (localStorage.getItem('sb_anon_key') || '').trim();
-    if (!url || !key) {
-      alert('أدخل Project URL والمفتاح واضغط حفظ أولاً');
+    const cfg = getSbConfig();
+    if (!cfg.url || !cfg.key) {
+      window.openSupabaseSettings();
+      showToast('أدخل مفتاح Supabase أولاً ثم اضغط استعادة المزامنة');
       return;
     }
-    const res = await fetch(url + '/rest/v1/company_backups?company_id=eq.' + encodeURIComponent(SB_MASTER_ID) + '&select=payload', {
-      headers: { 'apikey': key, 'Authorization': 'Bearer ' + key }
-    });
-    if (!res.ok) {
-      alert('فشل السحب من السحابة: ' + res.status + ' - ' + await res.text());
-      return;
+    try {
+      const res = await fetch(cfg.url + '/rest/v1/company_backups?company_id=eq.' + encodeURIComponent(SB_MASTER_ID) + '&select=payload', {
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + cfg.key
+        }
+      });
+      if (!res.ok) {
+        alert('فشل السحب من السحابة: ' + res.status + ' - ' + await res.text());
+        return;
+      }
+      const rows = await res.json();
+      if (!rows.length || !rows[0].payload) {
+        alert('لا توجد نسخة مجمعة مرفوعة على السحابة بعد');
+        return;
+      }
+      const payload = rows[0].payload;
+      Object.keys(payload).forEach((k) => {
+        if (!k.startsWith('sb_')) {
+          localStorage.setItem(k, payload[k]);
+        }
+      });
+      if (typeof refreshCompanySwitcher === 'function') refreshCompanySwitcher();
+      if (typeof applyBranding === 'function') applyBranding();
+      if (typeof refreshAllViews === 'function') refreshAllViews();
+      alert('تمت استعادة جميع الشركات والفواتير بنجاح، سيتم تحديث الصفحة');
+      location.reload();
+    } catch (e) {
+      alert('تعذر الاتصال بـ Supabase: ' + e.message);
     }
-    const rows = await res.json();
-    if (!rows.length || !rows[0].payload) {
-      alert('لا توجد نسخة مجمعة مرفوعة على السحابة بعد');
-      return;
-    }
-    const payload = rows[0].payload;
-    Object.keys(payload).forEach((k) => {
-      if (!k.startsWith('sb_')) localStorage.setItem(k, payload[k]);
-    });
-    if (typeof window.populateCompanySelect === 'function') window.populateCompanySelect();
-    if (typeof window.renderCompanies === 'function') window.renderCompanies();
-    if (typeof window.applyBranding === 'function') window.applyBranding();
-    alert('تم استعادة جميع الشركات والفواتير، سيتم تحديث الصفحة');
-    location.reload();
   };
 </script>
+
 </body>
 </html>
