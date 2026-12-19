@@ -3272,6 +3272,101 @@
     }
   };
 </script>
+<script>
+(function () {
+  if (typeof window.syncCompanyWithSupabase !== 'function' || window.__syncGuardInstalled) return;
 
+  const origSync = window.syncCompanyWithSupabase;
+
+  function countLocalBusinessKeys() {
+    let count = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith('sb_')) count++;
+    }
+    return count;
+  }
+
+  async function fetchRemoteMasterInfo(cfg) {
+    try {
+      const endpoint =
+        cfg.url +
+        '/rest/v1/company_backups?company_id=eq.' +
+        encodeURIComponent(typeof SB_MASTER_ID !== 'undefined' ? SB_MASTER_ID : 'all_companies_master') +
+        '&select=updated_at,payload';
+
+      const res = await fetch(endpoint, {
+        headers: {
+          'apikey': cfg.key,
+          'Authorization': 'Bearer ' + cfg.key
+        }
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return null;
+      const row = rows[0];
+      const payloadKeys = row && row.payload && typeof row.payload === 'object'
+        ? Object.keys(row.payload).length
+        : 0;
+      return {
+        updatedAt: row.updated_at || '',
+        payloadKeys
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  window.syncCompanyWithSupabase = async function (silent = false) {
+    if (silent) {
+      return origSync.apply(this, arguments);
+    }
+
+    const cfg = typeof getSbConfig === 'function'
+      ? getSbConfig()
+      : {
+          url: (localStorage.getItem('sb_url') || '').trim().replace(/\/+$/, ''),
+          key: (localStorage.getItem('sb_anon_key') || '').trim()
+        };
+
+    if (!cfg.url || !cfg.key) {
+      return origSync.apply(this, arguments);
+    }
+
+    const localKeys = countLocalBusinessKeys();
+    const remote = await fetchRemoteMasterInfo(cfg);
+
+    let warningText =
+      '⚠️ تنبيه مهم قبل الرفع للسحابة (مزامنة):\n' +
+      'هذا الزر يرفع بيانات هذا الجهاز فوق النسخة المجمعة في السحابة.\n' +
+      'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (استعادة المزامنة) وليس مزامنة.\n\n' +
+      • عدد مفاتيح البيانات على هذا الجهاز: ${localKeys};
+
+    if (remote) {
+      warningText += \n• عدد المفاتيح في السحابة حالياً: ${remote.payloadKeys};
+      if (remote.updatedAt) {
+        warningText += \n• آخر تحديث في السحابة: ${remote.updatedAt};
+      }
+      if (localKeys < remote.payloadKeys) {
+        warningText +=
+          '\n\n⛔ خطر: بيانات هذا الجهاز أقل من السحابة وقد تستبدل بيانات أحدث!';
+      }
+    }
+
+    warningText += '\n\nهل أنت متأكد 100% من المتابعة ورفع بيانات هذا الجهاز؟';
+
+    if (!confirm(warningText)) {
+      if (typeof showToast === 'function') {
+        showToast('تم إلغاء المزامنة لحماية بيانات السحابة');
+      }
+      return;
+    }
+
+    return origSync.apply(this, arguments);
+  };
+
+  window.__syncGuardInstalled = true;
+})();
+</script>
 </body>
 </html>
