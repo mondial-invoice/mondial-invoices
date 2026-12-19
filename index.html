@@ -3107,5 +3107,70 @@
     maybeAutoDailyJSON();
   };
 </script>
+<div id="supabaseModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;color:#111;padding:20px;border-radius:10px;width:92%;max-width:440px;direction:rtl;font-family:inherit;">
+    <h3 style="margin:0 0 12px;">إعدادات Supabase</h3>
+    <label style="display:block;font-size:13px;">Project URL</label>
+    <input id="sbUrlInput" type="text" value="https://smfpndkcmbjfcwkzebsa.supabase.co" style="width:100%;padding:8px;margin:6px 0 12px;box-sizing:border-box;" />
+    <label style="display:block;font-size:13px;">Anon Public Key</label>
+    <input id="sbKeyInput" type="password" placeholder="الصق مفتاح anon هنا" style="width:100%;padding:8px;margin:6px 0 14px;box-sizing:border-box;" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;">إغلاق</button>
+      <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;">حفظ</button>
+    </div>
+  </div>
+</div>
+<script>
+  window.openSupabaseSettings = function () {
+    const m = document.getElementById('supabaseModal');
+    if (!m) return;
+    document.getElementById('sbUrlInput').value = localStorage.getItem('sb_url') || 'https://smfpndkcmbjfcwkzebsa.supabase.co';
+    document.getElementById('sbKeyInput').value = localStorage.getItem('sb_anon_key') || '';
+    m.style.display = 'flex';
+  };
+  window.closeSupabaseSettings = function () {
+    const m = document.getElementById('supabaseModal');
+    if (m) m.style.display = 'none';
+  };
+  window.saveSupabaseSettings = function () {
+    const url = (document.getElementById('sbUrlInput').value || '').trim().replace(/\/+$/, '');
+    const key = (document.getElementById('sbKeyInput').value || '').trim();
+    localStorage.setItem('sb_url', url);
+    localStorage.setItem('sb_anon_key', key);
+    window.closeSupabaseSettings();
+    alert('تم حفظ إعدادات Supabase');
+  };
+  window.syncCompanyWithSupabase = async function () {
+    const url = (localStorage.getItem('sb_url') || '').trim().replace(/\/+$/, '');
+    const key = (localStorage.getItem('sb_anon_key') || '').trim();
+    if (!url || !key) {
+      window.openSupabaseSettings();
+      alert('أدخل Project URL ومفتاح anon أولاً');
+      return;
+    }
+    const companyId = new URLSearchParams(location.search).get('company') || 'mondial_default';
+    const snapshot = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith('sb_')) snapshot[k] = localStorage.getItem(k);
+    }
+    const res = await fetch(url + '/rest/v1/company_backups?on_conflict=company_id', {
+      method: 'POST',
+      headers: {
+        'apikey': key,
+        'Authorization': 'Bearer ' + key,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify([{ company_id: companyId, payload: snapshot, updated_at: new Date().toISOString() }])
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      alert('فشلت المزامنة: ' + res.status + ' - ' + txt);
+      return;
+    }
+    alert('تمت مزامنة بيانات الشركة بنجاح');
+  };
+</script>
 </body>
 </html>
