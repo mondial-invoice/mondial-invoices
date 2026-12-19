@@ -3107,3 +3107,131 @@
 </script>
 </body>
 </html>
+<script>
+(() => {
+  const SUPABASE_URL = "https://smfpndkcmbjfcwkzebsa.supabase.co";
+  const SUPABASE_KEY = "Sb_publishable_p6PMDd-MAo4z1s-qwQFiRg_0cUHAe5F";
+  const TABLE = "invoices";
+
+  const headers = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": Bearer ${SUPABASE_KEY},
+    "Content-Type": "application/json",
+    "Prefer": "resolution=merge-duplicates,return=representation"
+  };
+
+  function collectLocalSnapshot() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.startsWith("sb_sync_meta")) continue;
+      data[k] = localStorage.getItem(k);
+    }
+    const hashCompany = (location.hash.match(/company=([^&]+)/) || [])[1] || "mondial_default";
+    return {
+      id: snapshot_${hashCompany},
+      company_key: hashCompany,
+      payload: data,
+      updated_at: new Date().toISOString()
+    };
+  }
+
+  function applyRemoteSnapshot(row) {
+    if (!row || !row.payload || typeof row.payload !== "object") return false;
+    const entries = Object.entries(row.payload);
+    if (!entries.length) return false;
+    for (const [k, v] of entries) {
+      if (typeof v === "string") localStorage.setItem(k, v);
+    }
+    return true;
+  }
+
+  async function pullLatest() {
+    const url = ${SUPABASE_URL}/rest/v1/${TABLE}?select=*&order=updated_at.desc&limit=1;
+    const res = await fetch(url, { headers: { "apikey": SUPABASE_KEY, "Authorization": Bearer ${SUPABASE_KEY} } });
+    if (!res.ok) throw new Error(PULL_${res.status});
+    const rows = await res.json();
+    return rows[0] || null;
+  }
+
+  async function pushSnapshot(snapshot) {
+    const url = ${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=id;
+    const res = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify([snapshot])
+    });
+    if (!res.ok) throw new Error(PUSH_${res.status});
+    return await res.json();
+  }
+
+  function setBtnState(btn, text, color) {
+    btn.textContent = text;
+    btn.style.background = color;
+    btn.style.color = "#fff";
+  }
+
+  async function syncNow(btn) {
+    setBtnState(btn, "⏳ جاري المزامنة...", "#d97706");
+    try {
+      const localSnap = collectLocalSnapshot();
+      const localCount = Object.keys(localSnap.payload).length;
+      const remote = await pullLatest();
+
+      const localTime = Number(localStorage.getItem("sb_sync_meta_ts") || 0);
+      const remoteTime = remote?.updated_at ? Date.parse(remote.updated_at) : 0;
+
+      if (remote && remoteTime > localTime) {
+        applyRemoteSnapshot(remote);
+        localStorage.setItem("sb_sync_meta_ts", String(remoteTime));
+        setBtnState(btn, "☁️ تمت الجلب", "#16a34a");
+        setTimeout(() => location.reload(), 600);
+        return;
+      }
+
+      if (localCount > 0) {
+        await pushSnapshot(localSnap);
+        const nowTs = Date.now();
+        localStorage.setItem("sb_sync_meta_ts", String(nowTs));
+        setBtnState(btn, "☁️ متزامن", "#16a34a");
+      } else if (remote && applyRemoteSnapshot(remote)) {
+        localStorage.setItem("sb_sync_meta_ts", String(remoteTime || Date.now()));
+        setBtnState(btn, "☁️ تمت الجلب", "#16a34a");
+        setTimeout(() => location.reload(), 600);
+      } else {
+        setBtnState(btn, "☁️ مزامنة", "#2563eb");
+      }
+    } catch (err) {
+      console.error("Supabase sync error:", err);
+      setBtnState(btn, "☁️ محلي فقط", "#dc2626");
+    }
+  }
+
+  function mountButton() {
+    if (document.getElementById("supabase-sync-btn")) return;
+    const btn = document.createElement("button");
+    btn.id = "supabase-sync-btn";
+    btn.type = "button";
+    btn.textContent = "☁️ مزامنة";
+    Object.assign(btn.style, {
+      position: "fixed",
+      top: "10px",
+      left: "10px",
+      zIndex: "99999",
+      padding: "6px 12px",
+      borderRadius: "8px",
+      border: "none",
+      cursor: "pointer",
+      fontWeight: "700",
+      background: "#2563eb",
+      color: "#fff",
+      boxShadow: "0 2px 8px rgba(0,0,0,.2)"
+    });
+    btn.addEventListener("click", () => syncNow(btn));
+    document.body.appendChild(btn);
+  }
+
+  window.addEventListener("DOMContentLoaded", mountButton);
+  mountButton();
+})();
+</script>
