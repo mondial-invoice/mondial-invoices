@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام فواتير ومصروفات وميزانية — مزامنة سحابية Supabase</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --ok: #15803d;
+    --warn: #b45309;
+    --err: #b91c1c;
+    --border: #e2e8f0;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 10px rgba(0,0,0,.15);
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  select, input, button, textarea {
+    font-family: inherit;
+    font-size: 13px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+  }
+  select, input, textarea { background: #fff; color: var(--ink); }
+  button {
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+    transition: .15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ghost { background: rgba(255,255,255,.12); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.22); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-warn { background: var(--warn); color: #fff; }
+  .btn-err { background: var(--err); color: #fff; }
+  .btn-light { background: #eef2f7; color: var(--ink); }
+
+  #supabaseSyncBtn.sync-idle { background: #2563eb; color: #fff; }
+  #supabaseSyncBtn.sync-busy { background: #d97706; color: #fff; }
+  #supabaseSyncBtn.sync-ok { background: #15803d; color: #fff; }
+  #supabaseSyncBtn.sync-err { background: #b91c1c; color: #fff; }
+
+  .container {
+    max-width: 1180px;
+    margin: 18px auto;
+    padding: 0 14px 40px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 8px;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .panel {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.04);
+  }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    background: #f8fafc;
+  }
+  .kpi small { color: var(--muted); display: block; }
+  .kpi strong { font-size: 18px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px;
+    text-align: right;
+  }
+  th { background: #f1f5f9; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .status-bar {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    max-width: 520px;
+    width: 100%;
+    padding: 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,.25);
+  }
+  .modal h3 { margin: 0 0 10px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select, .field textarea { width: 100%; }
+  .muted { color: var(--muted); font-size: 12px; }
+  @media print {
+    .topbar, .tabs, .no-print { display: none !important; }
+    body { background: #fff; }
+    .panel { border: none; box-shadow: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span>🧾 نظام الفواتير والمصروفات</span>
+    <span class="muted" style="color:#94a3b8;font-size:11px;">Supabase: smfpndkcmbjfcwkzebsa</span>
+  </div>
+  <div class="controls">
+    <select id="companySelect" title="اختيار الشركة"></select>
+    <button id="addCompanyBtn" class="btn-ghost" type="button">+ شركة</button>
+    <button id="passwordBtn" class="btn-ghost" type="button">🔑 الرقم السري</button>
+    <button id="supabaseSyncBtn" class="sync-idle" type="button" title="مزامنة سحابية مع Supabase">☁️ مزامنة</button>
+    <button id="cloudConfigBtn" class="btn-ghost" type="button" title="إعدادات مفتاح Supabase">⚙️</button>
+    <button id="printBtn" class="btn-ghost" type="button">🖨️ طباعة</button>
+  </div>
+</header>
+
+<main class="container">
+  <nav class="tabs no-print">
+    <button class="tab-btn active" data-tab="invoiceTab">نموذج الفاتورة</button>
+    <button class="tab-btn" data-tab="invoicesTab">الفواتير المحفوظة (<span id="invCount">0</span>)</button>
+    <button class="tab-btn" data-tab="expensesTab">سجل المصروفات (<span id="expCount">0</span>)</button>
+    <button class="tab-btn" data-tab="budgetTab">الميزانية ونسب الشركاء</button>
+  </nav>
+
+  <!-- تبويب نموذج الفاتورة -->
+  <section id="invoiceTab" class="panel active">
+    <div class="grid-2">
+      <div class="field">
+        <label>اسم الشركة / الترويسة</label>
+        <input id="companyHeaderInput" type="text" placeholder="اسم الشركة">
+      </div>
+      <div class="field">
+        <label>رقم الفاتورة</label>
+        <input id="invNumber" type="text" placeholder="INV-2026-001">
+      </div>
+      <div class="field">
+        <label>اسم العميل أو الهاتف</label>
+        <input id="invClient" type="text" placeholder="اسم العميل">
+      </div>
+      <div class="field">
+        <label>طريقة الدفع</label>
+        <select id="invPayment">
+          <option value="كي نت">كي نت</option>
+          <option value="نقدي">نقدي</option>
+          <option value="رابط">رابط</option>
+        </select>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>الوصف</th>
+          <th style="width:110px;">الكمية</th>
+          <th style="width:140px;">سعر الوحدة (KWD)</th>
+          <th style="width:140px;">الإجمالي</th>
+          <th style="width:70px;">حذف</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+
+    <div class="row-actions no-print">
+      <button id="addItemBtn" class="btn-light" type="button">+ إضافة صنف</button>
+      <button id="saveInvoiceBtn" class="btn-primary" type="button">💾 حفظ الفاتورة</button>
+      <button id="newInvoiceBtn" class="btn-light" type="button">فاتورة جديدة</button>
+    </div>
+
+    <div class="grid-3" style="margin-top:14px;">
+      <div class="kpi"><small>المجموع الفرعي</small><strong id="invSubtotal">0.000 KWD</strong></div>
+      <div class="field" style="margin:0;">
+        <label>الخصم (KWD)</label>
+        <input id="invDiscount" type="number" step="0.001" value="0">
+      </div>
+      <div class="kpi"><small>الصافي النهائي</small><strong id="invTotal">0.000 KWD</strong></div>
+    </div>
+  </section>
+
+  <!-- تبويب الفواتير المحفوظة -->
+  <section id="invoicesTab" class="panel">
+    <div class="row-actions no-print" style="margin-top:0;">
+      <button id="exportJsonBtn" class="btn-light" type="button">⬇️ تصدير نسخة JSON</button>
+      <label class="btn-light" style="padding:7px 10px;border-radius:7px;cursor:pointer;">
+        📂 استعادة نسخة JSON
+        <input id="importJsonInput" type="file" accept="application/json" style="display:none;">
+      </label>
+      <button id="pullCloudBtn" class="btn-primary" type="button">☁️ جلب من السحابة</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>الرقم</th>
+          <th>العميل</th>
+          <th>الدفع</th>
+          <th>الإجمالي</th>
+          <th>التاريخ</th>
+          <th class="no-print">إجراء</th>
+        </tr>
+      </thead>
+      <tbody id="invoicesListBody"></tbody>
+    </table>
+  </section>
+
+  <!-- تبويب المصروفات -->
+  <section id="expensesTab" class="panel">
+    <div class="grid-3">
+      <div class="field"><label>بيان المصروف</label><input id="expTitle" type="text" placeholder="أحبار / ورق / إيجار"></div>
+      <div class="field"><label>المبلغ (KWD)</label><input id="expAmount" type="number" step="0.001" placeholder="0.000"></div>
+      <div class="field"><label>طريقة الدفع</label>
+        <select id="expPayment">
+          <option value="كي نت">كي نت</option>
+          <option value="نقدي">نقدي</option>
+          <option value="رابط">رابط</option>
+        </select>
+      </div>
+    </div>
+    <button id="addExpenseBtn" class="btn-primary" type="button">+ تسجيل مصروف</button>
+    <table>
+      <thead>
+        <tr>
+          <th>البيان</th>
+          <th>الدفع</th>
+          <th>المبلغ</th>
+          <th>التاريخ</th>
+          <th class="no-print">حذف</th>
+        </tr>
+      </thead>
+      <tbody id="expensesListBody"></tbody>
+    </table>
+  </section>
+
+  <!-- تبويب الميزانية ونسب الشركاء -->
+  <section id="budgetTab" class="panel">
+    <div class="grid-3">
+      <div class="kpi"><small>إجمالي الفواتير</small><strong id="kpiSales">0.000 KWD</strong></div>
+      <div class="kpi"><small>إجمالي المصروفات</small><strong id="kpiExpenses">0.000 KWD</strong></div>
+      <div class="kpi"><small>صافي الربح</small><strong id="kpiProfit">0.000 KWD</strong></div>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="kpi"><small>حصة الشريك الأول (51%)</small><strong id="kpiPartner51">0.000 KWD</strong></div>
+      <div class="kpi"><small>حصة الشريك الثاني (49%)</small><strong id="kpiPartner49">0.000 KWD</strong></div>
+    </div>
+  </section>
+
+  <div class="status-bar">
+    <span id="syncStatusText">الحالة: جاهز للمزامنة المحلية والسحابية</span>
+    <span id="lastSyncText">آخر مزامنة: لم تتم بعد</span>
+  </div>
+</main>
+
+<!-- نافذة إعدادات Supabase -->
+<div id="cloudModal" class="modal-backdrop">
+  <div class="modal">
+    <h3>إعدادات Supabase السحابية</h3>
+    <div class="field">
+      <label>Project URL</label>
+      <input id="sbUrlInput" type="text" value="https://smfpndkcmbjfcwkzebsa.supabase.co">
+    </div>
+    <div class="field">
+      <label>Anon / Publishable Key (يُحفظ محلياً في المتصفح)</label>
+      <input id="sbKeyInput" type="password" placeholder="الصق مفتاح anon أو publishable الخاص بالمشروع">
+    </div>
+    <div class="field">
+      <label>اسم الجدول (Table Name)</label>
+      <input id="sbTableInput" type="text" value="invoices">
+    </div>
+    <p class="muted">
+      ملاحظة: إذا كنت تستخدم جدول <code>invoices</code> بعمود <code>id</code> و <code>payload</code> (JSONB)، فسيتم حفظ الحزمة الكاملة لكل شركة عبر REST API.
+    </p>
+    <div class="row-actions">
+      <button id="saveCloudConfigBtn" class="btn-ok" type="button">حفظ الإعدادات</button>
+      <button id="closeCloudModalBtn" class="btn-light" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_SB_URL = "https://smfpndkcmbjfcwkzebsa.supabase.co";
+  const DEFAULT_SB_TABLE = "invoices";
+  const STORAGE_KEY = "mondial_cloud_suite_v1";
+  const CLOUD_CFG_KEY = "mondial_sb_cfg_v1";
+
+  const DEFAULT_COMPANIES = [
+    { id: "mondial", name: "شركة مونديال للهدايا والأشغال اليدوية", header: "شركة مونديال للهدايا والأشغال اليدوية — وليد فادي", invoices: [], expenses: [] },
+    { id: "alhamlan", name: "Al Hamlan Store", header: "Al Hamlan Store — متجر الهملان", invoices: [], expenses: [] },
+    { id: "company_3", name: "الشركة الثالثة", header: "الشركة الثالثة — خدمات الطباعة والأعمال", invoices: [], expenses: [] }
+  ];
+
+  let state = loadState();
+  let cloudCfg = loadCloudCfg();
+  let draftItems = [{ desc: "", qty: 1, price: 0 }];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.companies) && parsed.companies.length) return parsed;
+      }
+    } catch (e) {}
+    return {
+      activeCompanyId: DEFAULT_COMPANIES[0].id,
+      pin: "1234",
+      lastSync: null,
+      companies: DEFAULT_COMPANIES
+    };
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadCloudCfg() {
+    try {
+      const raw = localStorage.getItem(CLOUD_CFG_KEY);
+      if (raw) return Object.assign({ url: DEFAULT_SB_URL, key: "", table: DEFAULT_SB_TABLE }, JSON.parse(raw));
+    } catch (e) {}
+    return { url: DEFAULT_SB_URL, key: "", table: DEFAULT_SB_TABLE };
+  }
+
+  function saveCloudCfg() {
+    localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+  }
+
+  function getActiveCompany() {
+    return state.companies.find(c => c.id === state.activeCompanyId) || state.companies[0];
+  }
+
+  function setSyncButton(mode, label) {
+    const btn = document.getElementById("supabaseSyncBtn");
+    btn.classList.remove("sync-idle", "sync-busy", "sync-ok", "sync-err");
+    btn.classList.add("sync-" + mode);
+    btn.textContent = label;
+  }
+
+  function setStatus(text) {
+    document.getElementById("syncStatusText").textContent = "الحالة: " + text;
+    document.getElementById("lastSyncText").textContent = "آخر مزامنة: " + (state.lastSync || "لم تتم بعد");
+  }
+
+  function fmt(n) {
+    return (Number(n) || 0).toFixed(3) + " KWD";
+  }
+
+  function renderAll() {
+    const company = getActiveCompany();
+    const sel = document.getElementById("companySelect");
+    sel.innerHTML = state.companies.map(c => `<option value="${c.id}" ${c.id === company.id ? "selected" : ""}>${c.name}</option>`).join("");
+
+    document.getElementById("companyHeaderInput").value = company.header || company.name;
+    document.getElementById("invCount").textContent = company.invoices.length;
+    document.getElementById("expCount").textContent = company.expenses.length;
+
+    renderDraftItems();
+    renderInvoices(company);
+    renderExpenses(company);
+    renderBudget(company);
+    setStatus("جاهز");
+  }
+
+  function renderDraftItems() {
+    const body = document.getElementById("itemsBody");
+    body.innerHTML = draftItems.map((it, idx) => `
+      <tr>
+        <td><input type="text" value="${escapeHtml(it.desc)}" data-idx="${idx}" data-f="desc" style="width:100%"></td>
+        <td><input type="number" min="0" step="1" value="${it.qty}" data-idx="${idx}" data-f="qty" style="width:100%"></td>
+        <td><input type="number" min="0" step="0.001" value="${it.price}" data-idx="${idx}" data-f="price" style="width:100%"></td>
+        <td>${fmt((Number(it.qty)||0) * (Number(it.price)||0))}</td>
+        <td><button type="button" class="btn-err" data-del-item="${idx}">×</button></td>
+      </tr>
+    `).join("");
+
+    const subtotal = draftItems.reduce((s, it) => s + (Number(it.qty)||0) * (Number(it.price)||0), 0);
+    const discount = Number(document.getElementById("invDiscount").value) || 0;
+    const total = Math.max(0, subtotal - discount);
+    document.getElementById("invSubtotal").textContent = fmt(subtotal);
+    document.getElementById("invTotal").textContent = fmt(total);
+  }
+
+  function renderInvoices(company) {
+    const body = document.getElementById("invoicesListBody");
+    body.innerHTML = company.invoices.map((inv, i) => `
+      <tr>
+        <td>${escapeHtml(inv.number)}</td>
+        <td>${escapeHtml(inv.client)}</td>
+        <td>${escapeHtml(inv.payment)}</td>
+        <td>${fmt(inv.total)}</td>
+        <td>${escapeHtml(inv.date)}</td>
+        <td class="no-print"><button type="button" class="btn-err" data-del-inv="${i}">حذف</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" class="muted">لا توجد فواتير محفوظة</td></tr>`;
+  }
+
+  function renderExpenses(company) {
+    const body = document.getElementById("expensesListBody");
+    body.innerHTML = company.expenses.map((exp, i) => `
+      <tr>
+        <td>${escapeHtml(exp.title)}</td>
+        <td>${escapeHtml(exp.payment)}</td>
+        <td>${fmt(exp.amount)}</td>
+        <td>${escapeHtml(exp.date)}</td>
+        <td class="no-print"><button type="button" class="btn-err" data-del-exp="${i}">حذف</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" class="muted">لا توجد مصروفات مسجلة</td></tr>`;
+  }
+
+  function renderBudget(company) {
+    const sales = company.invoices.reduce((s, x) => s + (Number(x.total) || 0), 0);
+    const expenses = company.expenses.reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const profit = sales - expenses;
+    document.getElementById("kpiSales").textContent = fmt(sales);
+    document.getElementById("kpiExpenses").textContent = fmt(expenses);
+    document.getElementById("kpiProfit").textContent = fmt(profit);
+    document.getElementById("kpiPartner51").textContent = fmt(profit * 0.51);
+    document.getElementById("kpiPartner49").textContent = fmt(profit * 0.49);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  async function syncToSupabase() {
+    if (!cloudCfg.key) {
+      openCloudModal();
+      setStatus("يرجى إدخال مفتاح Supabase أولاً");
+      setSyncButton("err", "☁️ إعداد المفتاح");
+      return;
+    }
+    const company = getActiveCompany();
+    setSyncButton("busy", "☁️ جاري المزامنة...");
+    setStatus("إرسال لقطة الشركة إلى Supabase...");
+
+    const endpoint = `${(cloudCfg.url || DEFAULT_SB_URL).replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(cloudCfg.table || DEFAULT_SB_TABLE)}?on_conflict=id`;
+    const body = [{
+      id: company.id,
+      payload: {
+        company,
+        companiesRegistry: state.companies.map(c => ({ id: c.id, name: c.name, header: c.header })),
+        updatedAt: new Date().toISOString()
+      }
+    }];
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": cloudCfg.key,
+          "Authorization": "Bearer " + cloudCfg.key,
+          "Prefer": "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
+      state.lastSync = new Date().toLocaleString("ar-KW");
+      saveState();
+      setSyncButton("ok", "☁️ متزامن");
+      setStatus("تمت المزامنة السحابية بنجاح");
+    } catch (err) {
+      console.error(err);
+      setSyncButton("err", "☁️ خطأ مزامنة");
+      setStatus("فشلت المزامنة: " + err.message);
+    }
+  }
+
+  async function pullFromSupabase() {
+    if (!cloudCfg.key) {
+      openCloudModal();
+      return;
+    }
+    const company = getActiveCompany();
+    setSyncButton("busy", "☁️ جاري الجلب...");
+    const endpoint = `${(cloudCfg.url || DEFAULT_SB_URL).replace(/\/+$/, "")}/rest/v1/${encodeURIComponent(cloudCfg.table || DEFAULT_SB_TABLE)}?id=eq.${encodeURIComponent(company.id)}&select=id,payload`;
+    try {
+      const res = await fetch(endpoint, {
+        headers: {
+          "apikey": cloudCfg.key,
+          "Authorization": "Bearer " + cloudCfg.key
+        }
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = await res.json();
+      if (rows && rows[0] && rows[0].payload && rows[0].payload.company) {
+        const remote = rows[0].payload.company;
+        const idx = state.companies.findIndex(c => c.id === remote.id);
+        if (idx >= 0) state.companies[idx] = remote;
+        saveState();
+        renderAll();
+        setSyncButton("ok", "☁️ متزامن");
+        setStatus("تم جلب أحدث نسخة من السحابة");
+      } else {
+        setSyncButton("idle", "☁️ مزامنة");
+        setStatus("لا توجد لقطة سحابية مسجلة لهذه الشركة بعد");
+      }
+    } catch (err) {
+      setSyncButton("err", "☁️ خطأ جلب");
+      setStatus("فشل الجلب: " + err.message);
+    }
+  }
+
+  function openCloudModal() {
+    document.getElementById("sbUrlInput").value = cloudCfg.url || DEFAULT_SB_URL;
+    document.getElementById("sbKeyInput").value = cloudCfg.key || "";
+    document.getElementById("sbTableInput").value = cloudCfg.table || DEFAULT_SB_TABLE;
+    document.getElementById("cloudModal").classList.add("open");
+  }
+
+  // أحداث الواجهة
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("companySelect").addEventListener("change", e => {
+    state.activeCompanyId = e.target.value;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("addCompanyBtn").addEventListener("click", () => {
+    const name = prompt("أدخل اسم الشركة الجديدة:");
+    if (!name) return;
+    const id = "co_" + Date.now();
+    state.companies.push({ id, name: name.trim(), header: name.trim(), invoices: [], expenses: [] });
+    state.activeCompanyId = id;
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("passwordBtn").addEventListener("click", () => {
+    const entered = prompt("أدخل الرقم السري الحالي:");
+    if (entered !== state.pin) {
+      alert("الرقم السري غير صحيح");
+      return;
+    }
+    const nextPin = prompt("أدخل الرقم السري الجديد:", state.pin);
+    if (nextPin) {
+      state.pin = nextPin.trim();
+      saveState();
+      alert("تم تحديث الرقم السري");
+    }
+  });
+
+  document.getElementById("supabaseSyncBtn").addEventListener("click", syncToSupabase);
+  document.getElementById("pullCloudBtn").addEventListener("click", pullFromSupabase);
+  document.getElementById("cloudConfigBtn").addEventListener("click", openCloudModal);
+  document.getElementById("closeCloudModalBtn").addEventListener("click", () => {
+    document.getElementById("cloudModal").classList.remove("open");
+  });
+  document.getElementById("saveCloudConfigBtn").addEventListener("click", () => {
+    cloudCfg = {
+      url: document.getElementById("sbUrlInput").value.trim() || DEFAULT_SB_URL,
+      key: document.getElementById("sbKeyInput").value.trim(),
+      table: document.getElementById("sbTableInput").value.trim() || DEFAULT_SB_TABLE
+    };
+    saveCloudCfg();
+    document.getElementById("cloudModal").classList.remove("open");
+    setStatus("تم حفظ إعدادات Supabase محلياً");
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+  document.getElementById("addItemBtn").addEventListener("click", () => {
+    draftItems.push({ desc: "", qty: 1, price: 0 });
+    renderDraftItems();
+  });
+
+  document.getElementById("itemsBody").addEventListener("input", e => {
+    const idx = Number(e.target.dataset.idx);
+    const f = e.target.dataset.f;
+    if (Number.isNaN(idx) || !f) return;
+    draftItems[idx][f] = f === "desc" ? e.target.value : Number(e.target.value) || 0;
+    renderDraftItems();
+  });
+
+  document.getElementById("itemsBody").addEventListener("click", e => {
+    const del = e.target.dataset.delItem;
+    if (del === undefined) return;
+    draftItems.splice(Number(del), 1);
+    if (!draftItems.length) draftItems.push({ desc: "", qty: 1, price: 0 });
+    renderDraftItems();
+  });
+
+  document.getElementById("invDiscount").addEventListener("input", renderDraftItems);
+
+  document.getElementById("saveInvoiceBtn").addEventListener("click", () => {
+    const company = getActiveCompany();
+    company.header = document.getElementById("companyHeaderInput").value.trim() || company.name;
+    const subtotal = draftItems.reduce((s, it) => s + (Number(it.qty)||0) * (Number(it.price)||0), 0);
+    const discount = Number(document.getElementById("invDiscount").value) || 0;
+    const total = Math.max(0, subtotal - discount);
+    const inv = {
+      number: document.getElementById("invNumber").value.trim() || ("INV-" + Date.now()),
+      client: document.getElementById("invClient").value.trim() || "عميل نقدي",
+      payment: document.getElementById("invPayment").value,
+      items: JSON.parse(JSON.stringify(draftItems)),
+      discount,
+      total,
+      date: new Date().toISOString().slice(0, 10)
+    };
+    company.invoices.unshift(inv);
+    saveState();
+    renderAll();
+    alert("تم حفظ الفاتورة محلياً. اضغط ☁️ مزامنة لرفعها إلى Supabase.");
+  });
+
+  document.getElementById("newInvoiceBtn").addEventListener("click", () => {
+    document.getElementById("invNumber").value = "";
+    document.getElementById("invClient").value = "";
+    document.getElementById("invDiscount").value = "0";
+    draftItems = [{ desc: "", qty: 1, price: 0 }];
+    renderDraftItems();
+  });
+
+  document.getElementById("invoicesListBody").addEventListener("click", e => {
+    const idx = e.target.dataset.delInv;
+    if (idx === undefined) return;
+    getActiveCompany().invoices.splice(Number(idx), 1);
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("addExpenseBtn").addEventListener("click", () => {
+    const title = document.getElementById("expTitle").value.trim();
+    const amount = Number(document.getElementById("expAmount").value) || 0;
+    if (!title || amount <= 0) {
+      alert("أدخل بيان المصروف والمبلغ");
+      return;
+    }
+    getActiveCompany().expenses.unshift({
+      title,
+      amount,
+      payment: document.getElementById("expPayment").value,
+      date: new Date().toISOString().slice(0, 10)
+    });
+    document.getElementById("expTitle").value = "";
+    document.getElementById("expAmount").value = "";
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("expensesListBody").addEventListener("click", e => {
+    const idx = e.target.dataset.delExp;
+    if (idx === undefined) return;
+    getActiveCompany().expenses.splice(Number(idx), 1);
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mondial-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click();
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.companies)) {
+          state = parsed;
+          saveState();
+          renderAll();
+          alert("تمت استعادة النسخة الاحتياطية بنجاح");
+        } else if (parsed && parsed.company) {
+          const idx = state.companies.findIndex(c => c.id === parsed.company.id);
+          if (idx >= 0) state.companies[idx] = parsed.company;
+          else state.companies.push(parsed.company);
+          saveState();
+          renderAll();
+          alert("تمت استعادة بيانات الشركة بنجاح");
+        } else {
+          alert("صيغة ملف JSON غير متوافقة");
+        }
+      } catch (err) {
+        alert("تعذر قراءة ملف JSON");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
