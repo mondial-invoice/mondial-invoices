@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>نظام فواتير ومصروفات وميزانية (XBRL) شركة مونديال</title>
 <style>
   :root {
@@ -981,6 +981,19 @@
     background: #dce8fa;
   }
 
+
+  @media (max-width: 768px) {
+    body {
+      -webkit-text-size-adjust: 100%;
+    }
+    input, select, textarea, button {
+      font-size: 16px !important;
+      touch-action: manipulation;
+    }
+    .toolbar {
+      position: static;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1017,6 +1030,7 @@
     <button class="tab-btn" id="tabExpensesBtn" onclick="switchTab('expenses')">💸 سجل المصروفات (<span id="expCountTab">0</span>)</button>
     <button class="tab-btn" id="tabBudgetBtn" onclick="switchTab('budget')">📊 الميزانية السنوية والتحصيل</button>
     <button class="tab-btn" id="tabPartnersBtn" onclick="switchTab('partners')">🤝 نسب الشركاء</button>
+    <button class="tab-btn" id="tabDocsBtn" onclick="switchTab('docs')">📁 مستندات الشركة</button>
   </div>
 
   <div class="container">
@@ -1453,6 +1467,54 @@
         </div>
       </div>
     </div>
+  </div>
+
+
+    <!-- 6. Company Docs Panel -->
+    <div class="panel-box" id="docsView">
+      <div class="panel-header">
+        <h2>📁 مستندات وعقود الشركة (PDF / JPG)</h2>
+        <div style="font-size:0.9rem; color:var(--navy); font-weight:bold;">
+          الشركة النشطة: <span id="docsActiveCompany" style="color:var(--gold);">-</span>
+        </div>
+      </div>
+
+      <div class="expense-form-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+        <div class="form-group">
+          <label>وصف المستند</label>
+          <input type="text" id="docLabelInput" class="form-control" placeholder="مثال: عقد تأسيس، رخصة">
+        </div>
+        <div class="form-group">
+          <label>ملف PDF أو صورة JPG</label>
+          <input type="file" id="docFileInput" class="form-control" accept="application/pdf,image/jpeg,.jpg,.jpeg">
+        </div>
+        <div class="form-group">
+          <button type="button" class="btn btn-gold" style="width:100%; justify-content:center; padding:9px;" onclick="uploadCompanyPdf()">⬆️ رفع ملف (PDF / JPG)</button>
+        </div>
+        <div class="form-group">
+          <button type="button" class="btn btn-blue" style="width:100%; justify-content:center; padding:9px;" onclick="loadCompanyDocs()">🔄 تحديث القائمة</button>
+        </div>
+      </div>
+
+      <div id="docsStatus" style="margin:10px 0; font-size:0.9rem; font-weight:bold; color:var(--navy);"></div>
+
+      <div class="ledger-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>اسم الملف</th>
+              <th>الحجم</th>
+              <th>تاريخ الرفع</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="docsTableBody">
+            <tr><td colspan="4" style="padding:20px; color:#777;">اختر شركة أو اضغط تحديث القائمة</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 
   <div class="toast" id="toastMsg"></div>
@@ -2444,12 +2506,28 @@
     document.getElementById('expensesView').style.display = tab === 'expenses' ? 'block' : 'none';
     document.getElementById('budgetView').style.display = tab === 'budget' ? 'block' : 'none';
     document.getElementById('partnersView').style.display = tab === 'partners' ? 'block' : 'none';
+    const docsViewEl = document.getElementById('docsView');
+    if (docsViewEl) docsViewEl.style.display = tab === 'docs' ? 'block' : 'none';
 
     document.getElementById('tabInvoiceBtn').classList.toggle('active', tab === 'invoice');
     document.getElementById('tabSavedBtn').classList.toggle('active', tab === 'saved');
     document.getElementById('tabExpensesBtn').classList.toggle('active', tab === 'expenses');
     document.getElementById('tabBudgetBtn').classList.toggle('active', tab === 'budget');
     document.getElementById('tabPartnersBtn').classList.toggle('active', tab === 'partners');
+    const tabDocsBtnEl = document.getElementById('tabDocsBtn');
+    if (tabDocsBtnEl) tabDocsBtnEl.classList.toggle('active', tab === 'docs');
+    if (tab === 'docs') {
+      const companyEl = document.getElementById('docsActiveCompany');
+      if (companyEl) {
+        const slug = typeof getActiveCompanySlug === 'function' ? getActiveCompanySlug() : 'mondial_default';
+        const displayName = (typeof getBranding === 'function' && getBranding().companyName)
+          ? getBranding().companyName
+          : (typeof decodeCompanySlug === 'function' ? decodeCompanySlug(slug) : slug);
+        companyEl.textContent = displayName;
+        companyEl.title = slug;
+      }
+      if (typeof loadCompanyDocs === 'function') loadCompanyDocs();
+    }
 
     refreshAllViews();
   }
@@ -3340,12 +3418,12 @@
       '⚠️ تنبيه مهم قبل الرفع للسحابة (مزامنة):\n' +
       'هذا الزر يرفع بيانات هذا الجهاز فوق النسخة المجمعة في السحابة.\n' +
       'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (استعادة المزامنة) وليس مزامنة.\n\n' +
-      • عدد مفاتيح البيانات على هذا الجهاز: ${localKeys};
+      `• عدد مفاتيح البيانات على هذا الجهاز: ${localKeys}`;
 
     if (remote) {
-      warningText += \n• عدد المفاتيح في السحابة حالياً: ${remote.payloadKeys};
+      warningText += `\n• عدد المفاتيح في السحابة حالياً: ${remote.payloadKeys}`;
       if (remote.updatedAt) {
-        warningText += \n• آخر تحديث في السحابة: ${remote.updatedAt};
+        warningText += `\n• آخر تحديث في السحابة: ${remote.updatedAt}`;
       }
       if (localKeys < remote.payloadKeys) {
         warningText +=
@@ -3366,6 +3444,255 @@
   };
 
   window.__syncGuardInstalled = true;
+})();
+</script>
+
+<script>
+(function () {
+  function getDocsSupabaseConfig() {
+    const url = (localStorage.getItem('sb_url') || 'https://smfpndkcmbjfcwkzebsa.supabase.co').trim().replace(/\/+$/, '');
+    const key = (localStorage.getItem('sb_anon_key') || '').trim();
+    return { url, key };
+  }
+
+  function getDocsCompanySlug() {
+    if (typeof getActiveCompanySlug === 'function') return getActiveCompanySlug();
+    return localStorage.getItem('mondial_last_company_slug_v5') || 'mondial_default';
+  }
+
+  function encodeLabelHex(text) {
+    const bytes = new TextEncoder().encode(String(text || '').trim());
+    let hex = '';
+    for (let i = 0; i < bytes.length; i++) {
+      hex += bytes[i].toString(16).padStart(2, '0');
+    }
+    return hex;
+  }
+
+  function decodeLabelHex(hex) {
+    try {
+      const clean = String(hex || '').replace(/[^0-9a-fA-F]/g, '');
+      if (!clean || clean.length % 2 !== 0) return '';
+      const bytes = new Uint8Array(clean.length / 2);
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+      }
+      return new TextDecoder().decode(bytes);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function buildStorageObjectName(rawLabel, fileName, isPdf) {
+    const ext = isPdf ? 'pdf' : 'jpg';
+    const ts = Date.now();
+    const cleanLabel = String(rawLabel || '').trim();
+    if (cleanLabel) {
+      const hex = encodeLabelHex(cleanLabel).slice(0, 240);
+      return `LBL_${hex}_${ts}.${ext}`;
+    }
+    const base = String(fileName || 'doc').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40) || 'doc';
+    return `${base}_${ts}.${ext}`;
+  }
+
+  function decodeDocDisplayName(fileName) {
+    const raw = String(fileName || '');
+    const m = raw.match(/^LBL_([0-9a-fA-F]+)_(\d+)\.(pdf|jpg|jpeg)$/i);
+    if (m) {
+      const decoded = decodeLabelHex(m[1]);
+      if (decoded) return `${decoded}.${m[3].toLowerCase()}`;
+    }
+    try {
+      return decodeURIComponent(raw);
+    } catch (_) {
+      return raw;
+    }
+  }
+
+  window.uploadCompanyPdf = async function () {
+    const { url, key } = getDocsSupabaseConfig();
+    const fileInput = document.getElementById('docFileInput');
+    const labelInput = document.getElementById('docLabelInput');
+    const statusEl = document.getElementById('docsStatus');
+
+    if (!url || !key) {
+      statusEl.textContent = 'أدخل إعدادات Supabase (المفتاح) أولاً من زر السحابة.';
+      return;
+    }
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) {
+      statusEl.textContent = 'اختر ملف PDF أو صورة JPG أولاً.';
+      return;
+    }
+    const lowerName = (file.name || '').toLowerCase();
+    const isPdf = file.type === 'application/pdf' || lowerName.endsWith('.pdf');
+    const isJpg = file.type === 'image/jpeg' || lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg');
+    if (!isPdf && !isJpg) {
+      statusEl.textContent = 'يُسمح بملفات PDF وصور JPG/JPEG فقط.';
+      return;
+    }
+    const contentType = isPdf ? 'application/pdf' : 'image/jpeg';
+
+    const slug = getDocsCompanySlug();
+    const rawLabel = (labelInput.value || '').trim();
+    const objectName = buildStorageObjectName(rawLabel, file.name, isPdf);
+    const objectPath = `${slug}/${objectName}`;
+
+    statusEl.textContent = 'جاري رفع الملف...';
+    try {
+      const res = await fetch(`${url}/storage/v1/object/company_docs/${objectPath.split('/').map(encodeURIComponent).join('/')}`, {
+        method: 'POST',
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': contentType,
+          'x-upsert': 'false'
+        },
+        body: file
+      });
+
+      if (!res.ok) {
+        let errDetail = '';
+        try { errDetail = await res.text(); } catch (_) {}
+        statusEl.textContent = `فشل الرفع (${res.status})${errDetail ? ': ' + errDetail : ''}`;
+        return;
+      }
+
+      fileInput.value = '';
+      labelInput.value = '';
+      statusEl.textContent = 'تم رفع الملف وحفظه بالاسم المطلوب بنجاح.';
+      await window.loadCompanyDocs();
+    } catch (e) {
+      statusEl.textContent = `تعذر الاتصال بـ Supabase: ${e.message}`;
+    }
+  };
+
+  window.loadCompanyDocs = async function () {
+    const { url, key } = getDocsSupabaseConfig();
+    const slug = getDocsCompanySlug();
+    const tbody = document.getElementById('docsTableBody');
+    const companyEl = document.getElementById('docsActiveCompany');
+    if (companyEl) {
+      let displayName = slug;
+      if (typeof getBranding === 'function') {
+        const b = getBranding();
+        if (b && b.companyName) displayName = b.companyName;
+      } else if (typeof decodeCompanySlug === 'function') {
+        displayName = decodeCompanySlug(slug);
+      }
+      companyEl.textContent = displayName;
+      companyEl.title = slug;
+    }
+
+    if (!tbody) return;
+    if (!url || !key) {
+      tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; color:#777;">إعدادات Supabase غير مكتملة. أدخل المفتاح من زر السحابة.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; color:#555;">جاري تحميل المستندات...</td></tr>';
+    try {
+      const res = await fetch(`${url}/storage/v1/object/list/company_docs`, {
+        method: 'POST',
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          prefix: `${slug}/`,
+          limit: 100,
+          offset: 0,
+          sortBy: { column: 'created_at', order: 'desc' }
+        })
+      });
+
+      if (!res.ok) {
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:16px; color:#991b1b;">تعذر جلب القائمة (${res.status}).</td></tr>`;
+        return;
+      }
+
+      const items = await res.json();
+      const files = (items || []).filter(f => f && f.name);
+      if (!files.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="padding:16px; color:#777;">لا توجد مستندات مرفوعة لهذه الشركة.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = files.map(f => {
+        const fullPath = `${slug}/${f.name}`;
+        const safePath = fullPath.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const sizeKb = f.metadata && f.metadata.size ? `${(f.metadata.size / 1024).toFixed(1)} KB` : '-';
+        const dateStr = f.created_at ? new Date(f.created_at).toLocaleDateString('ar-KW') : '-';
+        const displayName = decodeDocDisplayName(f.name);
+        return `
+          <tr>
+            <td dir="auto" style="font-family:monospace; font-weight:bold;">${displayName}</td>
+            <td dir="ltr">${sizeKb}</td>
+            <td>${dateStr}</td>
+            <td>
+              <button type="button" class="btn btn-blue" style="padding:4px 9px; font-size:0.8rem;" onclick="openCompanyDoc('${safePath}')">فتح</button>
+              <button type="button" class="btn btn-danger" onclick="deleteCompanyDoc('${safePath}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="4" style="padding:16px; color:#991b1b;">تعذر الاتصال بـ Supabase: ${e.message}</td></tr>`;
+    }
+  };
+
+  window.openCompanyDoc = async function (fullPath) {
+    const { url, key } = getDocsSupabaseConfig();
+    try {
+      const res = await fetch(`${url}/storage/v1/object/sign/company_docs/${fullPath.split('/').map(encodeURIComponent).join('/')}`, {
+        method: 'POST',
+        headers: {
+          'apikey': key,
+          'Authorization': `Bearer ${key}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ expiresIn: 120 })
+      });
+      if (!res.ok) return alert('تعذر إنشاء رابط العرض.');
+      const data = await res.json();
+      if (data && data.signedURL) {
+        window.open(`${url}/storage/v1${data.signedURL}`, '_blank', 'noopener');
+      }
+    } catch (e) {
+      alert('تعذر الاتصال بـ Supabase: ' + e.message);
+    }
+  };
+
+  window.deleteCompanyDoc = async function (fullPath) {
+    const doDelete = async function () {
+      if (!confirm('تأكيد حذف هذا المستند نهائياً؟')) return;
+      const { url, key } = getDocsSupabaseConfig();
+      try {
+        const res = await fetch(`${url}/storage/v1/object/company_docs/${fullPath.split('/').map(encodeURIComponent).join('/')}`, {
+          method: 'DELETE',
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`
+          }
+        });
+        if (res.ok) {
+          if (typeof showToast === 'function') showToast('تم حذف المستند بنجاح');
+          await window.loadCompanyDocs();
+        } else {
+          alert('تعذر حذف الملف.');
+        }
+      } catch (e) {
+        alert('تعذر الاتصال بـ Supabase: ' + e.message);
+      }
+    };
+
+    if (typeof guardAction === 'function') {
+      guardAction('أدخل الرقم السري لحذف هذا المستند:', doDelete);
+    } else {
+      doDelete();
+    }
+  };
 })();
 </script>
 </body>
