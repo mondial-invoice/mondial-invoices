@@ -565,5 +565,82 @@ app.onclick=ev=>{
 render();
 })();
 </script>
+<!-- شريط التاريخ والوقت في نفس المكان -->
+<style>
+  .company-dt-inline{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid #b9cbd0;border-radius:10px;padding:7px 12px;margin:8px 0;font-size:.9rem;color:#14282d}
+  .company-dt-inline .sep{color:#94a3b8}
+  .company-dt-inline .val{font-weight:700;color:#0f5e6e;direction:ltr;unicode-bidi:isolate}
+  .company-dt-inline .src{font-size:.8rem;padding:2px 8px;border-radius:999px;background:#eef3f4;color:#5b7177}
+  @media print{.company-dt-inline{display:none}}
+</style>
+
+<div id="companyDateTimeInline" class="company-dt-inline no-print">
+  <span>التاريخ: <strong id="companyDateOnly" class="val">--/--/----</strong></span>
+  <span class="sep">|</span>
+  <span>الوقت: <strong id="companyTimeOnly" class="val">--:--</strong></span>
+  <span id="companyDtSource" class="src">محلي</span>
+</div>
+
+<script>
+(function(){
+  const KEY='company-accounts-last-dt-v1';
+  const dEl=document.getElementById('companyDateOnly');
+  const tEl=document.getElementById('companyTimeOnly');
+  const sEl=document.getElementById('companyDtSource');
+
+  function splitDt(input){
+    const d=input?new Date(input):new Date();
+    if(Number.isNaN(d.getTime()))return{date:'--/--/----',time:'--:--'};
+    const day=String(d.getDate()).padStart(2,'0');
+    const month=String(d.getMonth()+1).padStart(2,'0');
+    const year=d.getFullYear();
+    let h=d.getHours();
+    const min=String(d.getMinutes()).padStart(2,'0');
+    const p=h>=12?'م':'ص';
+    h=h%12||12;
+    return{date:`${day}/${month}/${year}`,time:`${String(h).padStart(2,'0')}:${min} ${p}`};
+  }
+
+  function render(data){
+    if(!dEl||!tEl||!sEl)return;
+    const parts=data&&data.at?splitDt(data.at):{date:'غير مسجّل',time:'--:--'};
+    dEl.textContent=parts.date;
+    tEl.textContent=parts.time;
+    sEl.textContent=(data&&data.source)||'محلي';
+  }
+
+  window.setCompanyLastUpdate=function(source='حفظ محلي',at=new Date().toISOString()){
+    const payload={at,source};
+    try{localStorage.setItem(KEY,JSON.stringify(payload));}catch{}
+    render(payload);
+  };
+
+  window.syncCompanyLastUpdateFromCloud=async function(cfg){
+    if(!cfg||!cfg.url||!cfg.key||!cfg.bucket||!cfg.path)return;
+    const url=`${cfg.url.replace(/\/+$/,'')}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${cfg.path.split('/').map(encodeURIComponent).join('/')}?t=${Date.now()}`;
+    try{
+      const r=await fetch(url,{cache:'no-store',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});
+      if(!r.ok)return;
+      const j=await r.json();
+      if(j&&j.updatedAt)window.setCompanyLastUpdate('السحابة',j.updatedAt);
+    }catch{}
+  };
+
+  ['syncCompanyWithSupabase','pullAllFromSupabase','uploadCompanyDocs','saveCompanyData'].forEach((fn,i)=>{
+    const orig=window[fn];
+    if(typeof orig==='function'&&!orig.__dtInline){
+      const wrapped=async function(...args){
+        const res=await orig.apply(this,args);
+        window.setCompanyLastUpdate(i===1?'السحابة':(i===3?'حفظ محلي':'رفع للسحابة'));
+        return res;
+      };
+      wrapped.__dtInline=true;
+      window[fn]=wrapped;
+    }
+  });
+
+  try{render(JSON.parse(localStorage.getItem(KEY)||'null'));}catch{render(null);}
+})();
+</script>
 </body>
 </html>
