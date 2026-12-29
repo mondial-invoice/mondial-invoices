@@ -994,6 +994,67 @@
       position: static;
     }
   }
+/* ترتيب وتنسيق الأيقونات والأزرار في نسخة الهاتف */
+@media (max-width: 768px) {
+  .toolbar {
+    padding: 10px 8px !important;
+  }
+
+  .toolbar h1 {
+    font-size: 0.95rem !important;
+    line-height: 1.4 !important;
+    text-align: center !important;
+    width: 100% !important;
+  }
+
+  /* ضبط شريط اختيار الشركة حتى لا يخرج عن الشاشة */
+  .toolbar > div:first-child {
+    width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+  }
+
+  #companySwitcherSelect {
+    max-width: 180px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* ترتيب الأزرار الأساسية في عمودين متساويين */
+  .toolbar-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-top: 8px !important;
+  }
+
+  .toolbar-actions .btn {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+    padding: 8px 6px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+  }
+
+  /* جعل أزرار التبويبات السفلية (نموذج الفاتورة / السجل / إلخ) مرتبة أيضاً */
+  .tabs, .nav-tabs, [role="tablist"] {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .tabs button, .nav-tabs button, .tab-btn {
+    width: 100% !important;
+    font-size: 0.78rem !important;
+    padding: 8px 6px !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+}
 </style>
 </head>
 <body>
