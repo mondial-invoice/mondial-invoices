@@ -1017,8 +1017,8 @@
       <button class="btn btn-blue" onclick="exportPDF()">📄 طباعة / PDF</button>
       <button class="btn btn-green" onclick="exportAnnualBudgetExcel()">📊 تصدير الميزانية السنوية Excel</button>
       <button class="btn btn-light" onclick="exportAnnualBudgetXBRL()">🧩 تصدير XBRL للتجارة</button>
-      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
-      <button class="btn btn-green" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة المزامنة</button>
+      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ رفع الملفات</button>
+      <button class="btn btn-green" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 تحديث</button>
       <button class="btn btn-light" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
       <button class="btn btn-light" onclick="openChangePin()">🔑 الرقم السري</button>
     </div>
@@ -3214,7 +3214,7 @@
       تفعيل المزامنة التلقائية مع السحابة عند أي حفظ أو تعديل
     </label>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 استعادة المزامنة</button>
+      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 تحديث</button>
       <div style="display:flex;gap:8px;">
         <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#e2e8f0;color:#1e2d6b;border:none;border-radius:6px;font-weight:bold;">إغلاق</button>
         <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1e2d6b;color:#fff;border:none;border-radius:6px;font-weight:bold;">حفظ الإعدادات</button>
@@ -3315,7 +3315,7 @@
     const cfg = getSbConfig();
     if (!cfg.url || !cfg.key) {
       window.openSupabaseSettings();
-      showToast('أدخل مفتاح Supabase أولاً ثم اضغط استعادة المزامنة');
+      showToast('أدخل مفتاح Supabase أولاً ثم اضغط استعادة الرفع الملفات');
       return;
     }
     try {
@@ -3415,9 +3415,9 @@
     const remote = await fetchRemoteMasterInfo(cfg);
 
     let warningText =
-      '⚠️ تنبيه مهم قبل الرفع للسحابة (مزامنة):\n' +
+      '⚠️ تنبيه مهم قبل الرفع للسحابة (رفع الملفات):\n' +
       'هذا الزر يرفع بيانات هذا الجهاز فوق النسخة المجمعة في السحابة.\n' +
-      'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (استعادة المزامنة) وليس مزامنة.\n\n' +
+      'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (تحديث) وليس رفع الملفات.\n\n' +
       `• عدد مفاتيح البيانات على هذا الجهاز: ${localKeys}`;
 
     if (remote) {
