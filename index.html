@@ -1171,6 +1171,17 @@
 
 
 </style>
+
+  <style>
+    @media (max-width: 900px) {
+      .toolbar-grid-2rows {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      }
+      .toolbar-grid-2rows > button:last-child {
+        grid-column: span 1 !important;
+      }
+    }
+  </style>
 </head>
 <body>
 
@@ -1188,18 +1199,18 @@
       </div>
     </div>
 
-    <div class="toolbar-actions" style="display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; align-items:center; padding-bottom:2px;">
-      <button class="btn btn-light" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="newInvoice()">+ فاتورة جديدة</button>
-      <button class="btn btn-gold" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="saveInvoiceToLedger()">💾 حفظ</button>
-      <button class="btn btn-red" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="switchTab('expenses')">💸 مصروفات</button>
-      <button class="btn" style="background:#5b21b6; color:#fff; padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="switchTab('partners')">🤝 الشركاء</button>
-      <button class="btn btn-blue" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="exportPDF()">📄 PDF</button>
-      <button class="btn btn-green" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="exportAnnualBudgetExcel()">📊 Excel</button>
-      <button class="btn btn-light" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="exportAnnualBudgetXBRL()">🧩 XBRL</button>
-      <button class="btn btn-blue" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
-      <button class="btn btn-green" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة</button>
-      <button class="btn btn-light" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
-      <button class="btn btn-light" style="padding:6px 10px; font-size:0.8rem; white-space:nowrap;" onclick="openChangePin()">🔑 الرقم السري</button>
+    <div class="toolbar-actions toolbar-grid-2rows" style="display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:6px; align-items:stretch;">
+      <button class="btn btn-light" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="newInvoice()">+ فاتورة جديدة</button>
+      <button class="btn btn-gold" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="saveInvoiceToLedger()">💾 حفظ</button>
+      <button class="btn btn-red" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="switchTab('expenses')">💸 مصروفات</button>
+      <button class="btn" style="background:#5b21b6; color:#fff; padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="switchTab('partners')">🤝 الشركاء</button>
+      <button class="btn btn-blue" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="exportPDF()">📄 PDF</button>
+      <button class="btn btn-green" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetExcel()">📊 Excel</button>
+      <button class="btn btn-light" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetXBRL()">🧩 XBRL</button>
+      <button class="btn btn-blue" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
+      <button class="btn btn-green" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة</button>
+      <button class="btn btn-light" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap;" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
+      <button class="btn btn-light" style="padding:7px 8px; font-size:0.8rem; justify-content:center; white-space:nowrap; grid-column:span 2;" onclick="openChangePin()">🔑 الرقم السري</button>
     </div>
 
     <div id="lastUpdateBar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,0.1); border-top:1px solid rgba(255,255,255,0.18); padding:5px 10px; border-radius:6px; font-size:0.8rem; color:#f1f5f9;">
