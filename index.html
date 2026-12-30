@@ -1461,10 +1461,10 @@
       <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportPDF()">📄 PDF</button>
       <button class="btn btn-green" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetExcel()">📊 Excel</button>
       <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetXBRL()">🧩 XBRL</button>
-      <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
-      <button class="btn btn-green" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة</button>
+      <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ رفع التعديلات</button>
+      <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="openChangePin()">🔑 الرقم السري</button>
       <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
-      <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap; grid-column:1 / -1;" onclick="openChangePin()">🔑 الرقم السري</button>
+      <button class="btn btn-green" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap; grid-column:1 / -1;" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 تحديث ملفات الشركات</button>
     </div>
 
     <div id="lastUpdateBar" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:rgba(255,255,255,0.1); border-top:1px solid rgba(255,255,255,0.18); padding:5px 10px; border-radius:6px; font-size:0.8rem; color:#f1f5f9;">
@@ -3811,7 +3811,7 @@
       تفعيل المزامنة التلقائية مع السحابة عند أي حفظ أو تعديل
     </label>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 استعادة المزامنة</button>
+      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 تحديث الملفات</button>
       <div style="display:flex;gap:8px;">
         <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#e2e8f0;color:#1e2d6b;border:none;border-radius:6px;font-weight:bold;">إغلاق</button>
         <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1e2d6b;color:#fff;border:none;border-radius:6px;font-weight:bold;">حفظ الإعدادات</button>
