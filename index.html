@@ -8,7 +8,7 @@
   :root {
     --navy: #1e2d6b;
     --navy-light: #2e4494;
-    <!-- --gold: #8c6d1f; -->
+    --gold: #8c6d1f;
     --gold-bg: #f9f5eb;
     --blue-bg: #eef4fc;
     --red-bg: #fef2f2;
@@ -1275,6 +1275,163 @@
       }
       #lastUpdateBar {
         font-size: 0.74rem !important;
+      }
+    }
+  </style>
+
+
+  <style id="partners-margins-fix">
+    /* Fix Partner tab boxes, margins, alignment, and mobile responsiveness while keeping the exact theme */
+    #partnersView {
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    #partnersView .partner-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 14px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    #partnersView .partner-card-header {
+      gap: 10px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    #partnersView .partner-card-header span {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #partnersView .partner-card.p2 .partner-card-header span {
+      background: var(--gold) !important;
+      color: #ffffff !important;
+    }
+    #partnersView .partner-stats-box {
+      padding: 12px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    #partnersView .partner-stat-row {
+      gap: 10px;
+      flex-wrap: nowrap;
+      align-items: center;
+      padding: 6px 0;
+    }
+    #partnersView .partner-stat-row span:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.4;
+      text-align: right;
+    }
+    #partnersView .partner-stat-row span:last-child {
+      flex-shrink: 0;
+      white-space: nowrap;
+      direction: ltr;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    #partnersView .partner-withdraw-form {
+      padding: 12px;
+      gap: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #partnersView .partner-withdraw-form > div {
+      min-width: 0;
+    }
+    #partnersView .partner-withdraw-form input {
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      box-sizing: border-box;
+    }
+    #partnersView .partner-withdraw-form .btn.pri {
+      background-color: var(--navy);
+      color: #ffffff;
+    }
+    #partnersView .withdraw-ledger-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      box-sizing: border-box;
+    }
+    #partnersView .withdraw-ledger-table {
+      width: 100%;
+      min-width: 520px;
+    }
+    #partnersView .withdraw-ledger-table th,
+    #partnersView .withdraw-ledger-table td {
+      padding: 8px 6px;
+    }
+    #partnersView .partner-card-actions {
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    #partnersView .partner-summary-strip {
+      padding: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    #partnersView .partner-summary-grid {
+      gap: 10px;
+    }
+    #partnersView .partner-summary-tile {
+      padding: 12px 10px;
+      box-sizing: border-box;
+    }
+    #partnersView .partner-summary-tile b {
+      direction: ltr;
+      white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+      #partnersView {
+        padding: 12px 10px !important;
+      }
+      #partnersView .panel-header {
+        margin-bottom: 12px !important;
+        padding-bottom: 10px !important;
+      }
+      #partnersView .month-selector-bar {
+        padding: 10px !important;
+      }
+      #partnersView .partners-split-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      #partnersView .partner-card {
+        padding: 12px !important;
+      }
+      #partnersView .partner-withdraw-form {
+        grid-template-columns: 1fr !important;
+        gap: 8px !important;
+      }
+      #partnersView .partner-withdraw-form .full-span {
+        grid-column: 1 / -1 !important;
+      }
+      #partnersView .partner-card-actions {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        text-align: center !important;
+      }
+      #partnersView .partner-card-actions .btn {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+      #partnersView .partner-summary-grid {
+        grid-template-columns: 1fr !important;
+      }
+      #partnersView > div[style*="justify-content:flex-end"] {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      #partnersView > div[style*="justify-content:flex-end"] .btn {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
       }
     }
   </style>
