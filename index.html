@@ -8,7 +8,7 @@
   :root {
     --navy: #1e2d6b;
     --navy-light: #2e4494;
-    --gold: #8c6d1f;
+    <!-- --gold: #8c6d1f; -->
     --gold-bg: #f9f5eb;
     --blue-bg: #eef4fc;
     --red-bg: #fef2f2;
@@ -1182,6 +1182,103 @@
       }
     }
   </style>
+
+  <style id="iphone-final-fix">
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    .toolbar, .toolbar * , .tabs, .tabs * {
+      max-width: 100%;
+    }
+    .toolbar {
+      position: sticky !important;
+      top: 0 !important;
+      z-index: 200 !important;
+      width: 100% !important;
+      overflow-x: clip !important;
+    }
+    .toolbar-actions.toolbar-grid-2cols {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .toolbar-actions.toolbar-grid-2cols .btn {
+      width: 100% !important;
+      min-width: 0 !important;
+      white-space: normal !important;
+      text-align: center !important;
+      justify-content: center !important;
+      line-height: 1.2 !important;
+    }
+    @media (max-width: 768px) {
+      .toolbar {
+        padding: 8px 10px !important;
+        gap: 6px !important;
+      }
+      .toolbar h1 {
+        font-size: 0.92rem !important;
+        line-height: 1.3 !important;
+        word-break: break-word;
+      }
+      .toolbar .no-print > div[style*="display:inline-flex"] {
+        width: 100% !important;
+        flex-wrap: wrap !important;
+        justify-content: space-between !important;
+      }
+      #companySwitcherSelect {
+        flex: 1 1 140px !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+      .tabs {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        margin: 10px auto 0 !important;
+        padding: 0 8px !important;
+        width: 100% !important;
+      }
+      .tab-btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        border-radius: 8px !important;
+        padding: 9px 8px !important;
+        font-size: 0.82rem !important;
+        text-align: center !important;
+        white-space: normal !important;
+        line-height: 1.25 !important;
+      }
+      .tabs .tab-btn:last-child {
+        grid-column: 1 / -1 !important;
+      }
+      .container {
+        padding: 0 8px !important;
+        width: 100% !important;
+      }
+      .invoice-sheet {
+        padding: 10px 10px 14px !important;
+        border-radius: 8px !important;
+        overflow-x: auto !important;
+      }
+      .header-grid, .parties-grid, .summary-grid {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .header-left, .header-right, .party-col, .notes-area, .totals-area {
+        width: 100% !important;
+      }
+      .meta-table {
+        max-width: 100% !important;
+        margin-left: 0 !important;
+      }
+      #lastUpdateBar {
+        font-size: 0.74rem !important;
+      }
+    }
+  </style>
+
 </head>
 <body>
 
@@ -1207,7 +1304,7 @@
       <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportPDF()">📄 PDF</button>
       <button class="btn btn-green" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetExcel()">📊 Excel</button>
       <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="exportAnnualBudgetXBRL()">🧩 XBRL</button>
-      <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ رفع الملفات</button>
+      <button class="btn btn-blue" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
       <button class="btn btn-green" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة</button>
       <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap;" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
       <button class="btn btn-light" style="padding:8px 10px; font-size:0.84rem; justify-content:center; white-space:nowrap; grid-column:1 / -1;" onclick="openChangePin()">🔑 الرقم السري</button>
@@ -3557,7 +3654,7 @@
       تفعيل المزامنة التلقائية مع السحابة عند أي حفظ أو تعديل
     </label>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 تحديث الملفات</button>
+      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 استعادة المزامنة</button>
       <div style="display:flex;gap:8px;">
         <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#e2e8f0;color:#1e2d6b;border:none;border-radius:6px;font-weight:bold;">إغلاق</button>
         <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1e2d6b;color:#fff;border:none;border-radius:6px;font-weight:bold;">حفظ الإعدادات</button>
