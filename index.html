@@ -994,67 +994,182 @@
       position: static;
     }
   }
-/* ترتيب وتنسيق الأيقونات والأزرار في نسخة الهاتف */
-@media (max-width: 768px) {
-  .toolbar {
-    padding: 10px 8px !important;
+
+/* Partner Withdrawals & Ledger Styles */
+  .partners-split-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 820px) {
+    .partners-split-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .partner-card {
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .partner-card.p1 {
+    background: #eef4fc;
+    border: 2px solid var(--navy);
+  }
+  .partner-card.p2 {
+    background: #f9f5eb;
+    border: 2px solid var(--gold);
+  }
+  .partner-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(30,45,107,0.18);
+    padding-bottom: 8px;
+  }
+  .partner-stats-box {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    font-size: 0.88rem;
+  }
+  .partner-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .partner-stat-row:last-child {
+    border-bottom: none;
+    padding-top: 7px;
+    margin-top: 2px;
+    border-top: 1.5px solid #cbd5e1;
+    font-weight: bold;
+    font-size: 0.98rem;
+  }
+  .partner-withdraw-form {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .partner-withdraw-form .full-span {
+    grid-column: 1 / -1;
+  }
+  .partner-withdraw-form label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: var(--navy);
+    margin-bottom: 3px;
+  }
+  .partner-withdraw-form input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 0.84rem;
+  }
+  .withdraw-ledger-wrap {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+  .withdraw-ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    text-align: center;
+  }
+  .withdraw-ledger-table th {
+    background: #1e2d6b;
+    color: #fff;
+    padding: 6px 5px;
+    white-space: nowrap;
+  }
+  .partner-card.p2 .withdraw-ledger-table th {
+    background: #8c6d1f;
+  }
+  .withdraw-ledger-table td {
+    padding: 6px 5px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+  }
+  .withdraw-ledger-table tr:last-child td {
+    border-bottom: none;
+  }
+  .neg-balance {
+    color: #b91c1c !important;
+    background: #fef2f2;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+  .pos-balance {
+    color: #166534 !important;
+    font-weight: bold;
+  }
+  .partner-card-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .partner-summary-strip {
+    margin-top: 16px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .partner-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .partner-summary-tile {
+    background: #f8fafc;
+    border: 1px solid #dce3f0;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  .partner-summary-tile b {
+    display: block;
+    font-size: 1.1rem;
+    margin-top: 4px;
+  }
+  /* Print area for Partner Withdrawals PDF */
+  #partnerPrintArea {
+    display: none;
+  }
+  @media print {
+    body.printing-withdrawals .toolbar,
+    body.printing-withdrawals .tabs,
+    body.printing-withdrawals .container,
+    body.printing-withdrawals .toast,
+    body.printing-withdrawals .pin-modal-bg {
+      display: none !important;
+    }
+    body.printing-withdrawals #partnerPrintArea {
+      display: block !important;
+      direction: rtl;
+      background: #fff;
+      color: #111;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
   }
 
-  .toolbar h1 {
-    font-size: 0.95rem !important;
-    line-height: 1.4 !important;
-    text-align: center !important;
-    width: 100% !important;
-  }
 
-  /* ضبط شريط اختيار الشركة حتى لا يخرج عن الشاشة */
-  .toolbar > div:first-child {
-    width: 100% !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-  }
-
-  #companySwitcherSelect {
-    max-width: 180px !important;
-    font-size: 0.8rem !important;
-  }
-
-  /* ترتيب الأزرار الأساسية في عمودين متساويين */
-  .toolbar-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-    width: 100% !important;
-    margin-top: 8px !important;
-  }
-
-  .toolbar-actions .btn {
-    width: 100% !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 8px 6px !important;
-    font-size: 0.78rem !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    margin: 0 !important;
-  }
-
-  /* جعل أزرار التبويبات السفلية (نموذج الفاتورة / السجل / إلخ) مرتبة أيضاً */
-  .tabs, .nav-tabs, [role="tablist"] {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
-  }
-
-  .tabs button, .nav-tabs button, .tab-btn {
-    width: 100% !important;
-    font-size: 0.78rem !important;
-    padding: 8px 6px !important;
-    text-align: center !important;
-    justify-content: center !important;
-  }
-}
 </style>
 </head>
 <body>
@@ -1078,11 +1193,10 @@
       <button class="btn btn-blue" onclick="exportPDF()">📄 طباعة / PDF</button>
       <button class="btn btn-green" onclick="exportAnnualBudgetExcel()">📊 تصدير الميزانية السنوية Excel</button>
       <button class="btn btn-light" onclick="exportAnnualBudgetXBRL()">🧩 تصدير XBRL للتجارة</button>
-      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ رفع الملفات</button>
-      <button class="btn btn-light" onclick="openChangePin()">🔑 الرقم السري</button>
+      <button class="btn btn-blue" id="supabaseSyncBtn" onclick="syncCompanyWithSupabase()" title="رفع جميع الشركات والفواتير إلى السحابة">☁️ مزامنة</button>
+      <button class="btn btn-green" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 استعادة المزامنة</button>
       <button class="btn btn-light" onclick="openSupabaseSettings()" title="إعدادات مفتاح Supabase">⚙️ السحابة</button>
-      <button class="btn btn-green" id="supabaseRestoreBtn" onclick="pullAllFromSupabase()" title="استعادة جميع الشركات والفواتير من السحابة">📥 تحديث</button>
-
+      <button class="btn btn-light" onclick="openChangePin()">🔑 الرقم السري</button>
     </div>
   </div>
 
@@ -1490,41 +1604,183 @@
       </div>
 
       <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <span style="font-weight:bold; color:var(--navy);">إجمالي صافي الربح / الخسارة القابلة للتوزيع (<span id="partYearLabel">2026</span> — <span id="partPeriodBadge">كامل السنة (12 شهر)</span>):</span>
+        <span style="font-weight:bold; color:var(--navy);">إجمالي صافي الربح القابل للتوزيع (<span id="partYearLabel">2026</span> — <span id="partPeriodBadge">كامل السنة (12 شهر)</span>):</span>
         <span style="font-size:1.2rem; font-weight:bold; color:#166534;" id="partTotalNetProfit">KWD 0.000</span>
       </div>
 
-      <!-- تقسيم الشاشة نصفين متساويين -->
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+      <!-- أزرار طباعة PDF لمسحوبات الشركاء -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; margin-bottom:12px;" class="no-print">
+        <button type="button" class="btn btn-blue" onclick="printAllPartnerWithdrawalsPDF()">🖨️ طباعة PDF لكامل المسحوبات</button>
+        <button type="button" class="btn btn-light" style="border:1px solid var(--navy);" onclick="printPartnerWithdrawalsPDF('p1')">📄 PDF مسحوبات الشريك الأول (51%)</button>
+        <button type="button" class="btn btn-light" style="border:1px solid var(--gold);" onclick="printPartnerWithdrawalsPDF('p2')">📄 PDF مسحوبات الشريك الثاني (49%)</button>
+      </div>
+
+      <!-- تقسيم الشاشة نصفين متساويين مع سجل المسحوبات والمتبقي حتى التسوية -->
+      <div class="partners-split-grid">
         <!-- النصف الأول: الشريك الأول 51% -->
-        <div style="background:#eef4fc; border:2px solid var(--navy); border-radius:10px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="partner-card p1">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #bfd3f2; padding-bottom:8px; margin-bottom:12px;">
+            <div class="partner-card-header">
               <h3 style="margin:0; color:var(--navy); font-size:1.1rem;">الشريك الأول</h3>
               <span style="background:var(--navy); color:#fff; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:0.95rem;">51%</span>
             </div>
-            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة (ربح / خسارة):</div>
-            <div style="font-size:1.65rem; font-weight:bold; color:var(--navy); margin-bottom:14px;" id="partner1AmountCard">KWD 0.000</div>
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:8px;">صافي الحصة المستحقة من الأرباح:</div>
+            <div style="font-size:1.55rem; font-weight:bold; color:var(--navy); margin-bottom:8px;" id="partner1AmountCard">KWD 0.000</div>
+
+            <div class="partner-stats-box">
+              <div class="partner-stat-row">
+                <span>إجمالي المسحوبات المستلمة:</span>
+                <span id="p1TotalWithdrawn" style="color:#b91c1c; font-weight:bold;">KWD 0.000</span>
+              </div>
+              <div class="partner-stat-row">
+                <span>المتبقي من نصيب الشريك حتى التسوية:</span>
+                <span id="p1RemainingBalance" class="pos-balance">KWD 0.000</span>
+              </div>
+            </div>
           </div>
-          <div style="background:#ffffff; border-radius:6px; padding:10px; border:1px solid #cbd5e1; font-size:0.85rem; line-height:1.4;">
-            <div><strong>أساس الاحتساب:</strong> صافي الربح أو الخسارة (التحصيل الفعلي − المصروفات) × 51%</div>
-            <div style="margin-top:4px; color:#555;">مُدرج تلقائياً في جدول الميزانية السنوية وملفات Excel و XBRL.</div>
+
+          <div class="partner-withdraw-form no-print">
+            <div>
+              <label>التاريخ (dd/mm/yy)</label>
+              <input type="text" id="p1WdDate" dir="ltr" style="text-align:center;" placeholder="dd/mm/yy">
+            </div>
+            <div>
+              <label>المبلغ المسحوب (KWD)</label>
+              <input type="number" id="p1WdAmount" step="0.250" placeholder="0.000">
+            </div>
+            <div>
+              <label>اسم البنك</label>
+              <input type="text" id="p1WdBank" placeholder="مثال: بيت التمويل / الوطني">
+            </div>
+            <div>
+              <label>رقم IBAN</label>
+              <input type="text" id="p1WdIban" dir="ltr" placeholder="KW...">
+            </div>
+            <div class="full-span">
+              <label>ملاحظة / بيان السحب (اختياري)</label>
+              <input type="text" id="p1WdNote" placeholder="سحب جزئي / دفعة مقدمة">
+            </div>
+            <div class="full-span">
+              <button type="button" class="btn pri" style="width:100%; justify-content:center;" onclick="addPartnerWithdrawal('p1')">+ سحب جديد للشريك الأول</button>
+            </div>
+          </div>
+
+          <div class="withdraw-ledger-wrap">
+            <table class="withdraw-ledger-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>المستلم</th>
+                  <th>البنك</th>
+                  <th>IBAN</th>
+                  <th>المتبقي بعد العملية</th>
+                  <th class="no-print">طباعة / حذف</th>
+                </tr>
+              </thead>
+              <tbody id="p1WithdrawalsBody">
+                <tr><td colspan="6" style="color:#777; padding:12px;">لا توجد مسحوبات مسجلة بعد.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="partner-card-actions no-print">
+            <span style="font-size:0.78rem; color:#475569;">يُسمح بالسحب بالسالب دون اشتراط توفر الرصيد.</span>
+            <button type="button" class="btn btn-light" style="border:1px solid #cbd5e1; padding:4px 10px; font-size:0.78rem;" onclick="settlePartnerWithdrawals('p1')">✓ تسوية المسحوبات</button>
           </div>
         </div>
 
         <!-- النصف الثاني: الشريك الثاني 49% -->
-        <div style="background:#f9f5eb; border:2px solid var(--gold); border-radius:10px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="partner-card p2">
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e6d5a7; padding-bottom:8px; margin-bottom:12px;">
+            <div class="partner-card-header">
               <h3 style="margin:0; color:var(--gold); font-size:1.1rem;">الشريك الثاني</h3>
               <span style="background:var(--gold); color:#fff; padding:4px 12px; border-radius:20px; font-weight:bold; font-size:0.95rem;">49%</span>
             </div>
-            <div style="font-size:0.88rem; color:var(--muted); margin-bottom:6px;">صافي الحصة المستحقة (ربح / خسارة):</div>
-            <div style="font-size:1.65rem; font-weight:bold; color:var(--gold); margin-bottom:14px;" id="partner2AmountCard">KWD 0.000</div>
+            <div style="font-size:0.85rem; color:var(--muted); margin-top:8px;">صافي الحصة المستحقة من الأرباح:</div>
+            <div style="font-size:1.55rem; font-weight:bold; color:var(--gold); margin-bottom:8px;" id="partner2AmountCard">KWD 0.000</div>
+
+            <div class="partner-stats-box">
+              <div class="partner-stat-row">
+                <span>إجمالي المسحوبات المستلمة:</span>
+                <span id="p2TotalWithdrawn" style="color:#b91c1c; font-weight:bold;">KWD 0.000</span>
+              </div>
+              <div class="partner-stat-row">
+                <span>المتبقي من نصيب الشريك حتى التسوية:</span>
+                <span id="p2RemainingBalance" class="pos-balance">KWD 0.000</span>
+              </div>
+            </div>
           </div>
-          <div style="background:#ffffff; border-radius:6px; padding:10px; border:1px solid #e6d5a7; font-size:0.85rem; line-height:1.4;">
-            <div><strong>أساس الاحتساب:</strong> صافي الربح أو الخسارة (التحصيل الفعلي − المصروفات) × 49%</div>
-            <div style="margin-top:4px; color:#555;">مُدرج تلقائياً في جدول الميزانية السنوية وملفات Excel و XBRL.</div>
+
+          <div class="partner-withdraw-form no-print">
+            <div>
+              <label>التاريخ (dd/mm/yy)</label>
+              <input type="text" id="p2WdDate" dir="ltr" style="text-align:center;" placeholder="dd/mm/yy">
+            </div>
+            <div>
+              <label>المبلغ المسحوب (KWD)</label>
+              <input type="number" id="p2WdAmount" step="0.250" placeholder="0.000">
+            </div>
+            <div>
+              <label>اسم البنك</label>
+              <input type="text" id="p2WdBank" placeholder="مثال: بيت التمويل / الوطني">
+            </div>
+            <div>
+              <label>رقم IBAN</label>
+              <input type="text" id="p2WdIban" dir="ltr" placeholder="KW...">
+            </div>
+            <div class="full-span">
+              <label>ملاحظة / بيان السحب (اختياري)</label>
+              <input type="text" id="p2WdNote" placeholder="سحب جزئي / دفعة مقدمة">
+            </div>
+            <div class="full-span">
+              <button type="button" class="btn btn-gold" style="width:100%; justify-content:center;" onclick="addPartnerWithdrawal('p2')">+ سحب جديد للشريك الثاني</button>
+            </div>
+          </div>
+
+          <div class="withdraw-ledger-wrap">
+            <table class="withdraw-ledger-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>المستلم</th>
+                  <th>البنك</th>
+                  <th>IBAN</th>
+                  <th>المتبقي بعد العملية</th>
+                  <th class="no-print">طباعة / حذف</th>
+                </tr>
+              </thead>
+              <tbody id="p2WithdrawalsBody">
+                <tr><td colspan="6" style="color:#777; padding:12px;">لا توجد مسحوبات مسجلة بعد.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="partner-card-actions no-print">
+            <span style="font-size:0.78rem; color:#475569;">يُسمح بالسحب بالسالب دون اشتراط توفر الرصيد.</span>
+            <button type="button" class="btn btn-light" style="border:1px solid #cbd5e1; padding:4px 10px; font-size:0.78rem;" onclick="settlePartnerWithdrawals('p2')">✓ تسوية المسحوبات</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ملخص إجمالي المسحوبات والمتبقي لكلا الشريكين -->
+      <div class="partner-summary-strip">
+        <div style="font-weight:bold; color:var(--navy); font-size:0.95rem;">📌 ملخص مسحوبات الشركاء والمتبقي حتى التسوية</div>
+        <div class="partner-summary-grid">
+          <div class="partner-summary-tile">
+            <span style="font-size:0.8rem; color:var(--muted);">إجمالي مسحوبات الشريك الأول (51%)</span>
+            <b id="summaryP1Withdrawn" style="color:#b91c1c;">KWD 0.000</b>
+          </div>
+          <div class="partner-summary-tile">
+            <span style="font-size:0.8rem; color:var(--muted);">المتبقي للشريك الأول حتى التسوية</span>
+            <b id="summaryP1Remaining" class="pos-balance">KWD 0.000</b>
+          </div>
+          <div class="partner-summary-tile">
+            <span style="font-size:0.8rem; color:var(--muted);">إجمالي مسحوبات الشريك الثاني (49%)</span>
+            <b id="summaryP2Withdrawn" style="color:#b91c1c;">KWD 0.000</b>
+          </div>
+          <div class="partner-summary-tile">
+            <span style="font-size:0.8rem; color:var(--muted);">المتبقي للشريك الثاني حتى التسوية</span>
+            <b id="summaryP2Remaining" class="pos-balance">KWD 0.000</b>
           </div>
         </div>
       </div>
@@ -1578,6 +1834,9 @@
     </div>
 
   </div>
+
+  <!-- Dedicated Print Area for PDF Export of Withdrawals -->
+  <div id="partnerPrintArea"></div>
 
   <div class="toast" id="toastMsg"></div>
 
@@ -3276,7 +3535,7 @@
       تفعيل المزامنة التلقائية مع السحابة عند أي حفظ أو تعديل
     </label>
     <div style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;">
-      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 تحديث</button>
+      <button type="button" onclick="pullAllFromSupabase()" style="padding:8px 14px;cursor:pointer;background:#1f7a4c;color:#fff;border:none;border-radius:6px;font-weight:bold;">📥 استعادة المزامنة</button>
       <div style="display:flex;gap:8px;">
         <button type="button" onclick="closeSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#e2e8f0;color:#1e2d6b;border:none;border-radius:6px;font-weight:bold;">إغلاق</button>
         <button type="button" onclick="saveSupabaseSettings()" style="padding:8px 14px;cursor:pointer;background:#1e2d6b;color:#fff;border:none;border-radius:6px;font-weight:bold;">حفظ الإعدادات</button>
@@ -3377,7 +3636,7 @@
     const cfg = getSbConfig();
     if (!cfg.url || !cfg.key) {
       window.openSupabaseSettings();
-      showToast('أدخل مفتاح Supabase أولاً ثم اضغط استعادة الرفع الملفات');
+      showToast('أدخل مفتاح Supabase أولاً ثم اضغط استعادة المزامنة');
       return;
     }
     try {
@@ -3477,9 +3736,9 @@
     const remote = await fetchRemoteMasterInfo(cfg);
 
     let warningText =
-      '⚠️ تنبيه مهم قبل الرفع للسحابة (رفع الملفات):\n' +
+      '⚠️ تنبيه مهم قبل الرفع للسحابة (مزامنة):\n' +
       'هذا الزر يرفع بيانات هذا الجهاز فوق النسخة المجمعة في السحابة.\n' +
-      'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (تحديث) وليس رفع الملفات.\n\n' +
+      'إذا كنت على الهاتف وتريد جلب البيانات، استخدم (استعادة المزامنة) وليس مزامنة.\n\n' +
       `• عدد مفاتيح البيانات على هذا الجهاز: ${localKeys}`;
 
     if (remote) {
@@ -3757,71 +4016,387 @@
   };
 })();
 </script>
-<!-- بداية شريط آخر تحديث (يمكن وضعه بعد شريط الأدوات .toolbar) -->
-<style>
-  .last-update-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1.5px solid #b9cbd0;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:.95rem;color:#14282d}
-  .last-update-bar .time{font-weight:700;color:#0f5e6e;direction:ltr;unicode-bidi:isolate}
-  .last-update-bar .badge{font-size:.82rem;padding:3px 9px;border-radius:999px;background:#eef3f4;color:#5b7177}
-  @media print{.last-update-bar{display:none}}
-</style>
-
-<div id="lastUpdateBar" class="last-update-bar no-print">
-  <span>آخر تحديث: <strong id="lastUpdateTime" class="time">--</strong></span>
-  <span id="lastUpdateSource" class="badge">بانتظار التحديث</span>
-</div>
 
 <script>
-(function(){
-  const KEY='index-last-update-v1';
-  const elTime=document.getElementById('lastUpdateTime');
-  const elSource=document.getElementById('lastUpdateSource');
+(function () {
+  const P1_RATIO = 0.51;
+  const P2_RATIO = 0.49;
 
-  function fmt(iso){
-    const d=iso?new Date(iso):new Date();
-    if(Number.isNaN(d.getTime()))return '--';
-    return d.toLocaleString('ar-KW',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+  function applyPartnerProfitLossToBudgetData() {
+    if (typeof window.getAnnualBudgetData !== 'function' || window.__partnerPLPatched) return;
+    const origGetAnnualBudgetData = window.getAnnualBudgetData;
+
+    window.getAnnualBudgetData = function (year, methodFilter = 'all') {
+      const data = origGetAnnualBudgetData(year, methodFilter);
+      if (!data) return data;
+
+      let totNet = 0;
+      if (Array.isArray(data.months)) {
+        data.months.forEach((m) => {
+          const net = Number(m.netCash) || 0;
+          m.partner1 = net * P1_RATIO;
+          m.partner2 = net * P2_RATIO;
+          totNet += net;
+        });
+      } else {
+        totNet = Number(data.totNet) || 0;
+      }
+
+      data.totNet = totNet;
+      data.totPartner1 = totNet * P1_RATIO;
+      data.totPartner2 = totNet * P2_RATIO;
+      return data;
+    };
+
+    window.__partnerPLPatched = true;
   }
 
-  function paint(data){
-    if(!elTime||!elSource)return;
-    elTime.textContent=data&&data.at?fmt(data.at):'غير مسجّل بعد';
-    elSource.textContent=(data&&data.source)||'محلي';
-  }
+  function paintPartnerProfitLossUI() {
+    const ids = [
+      ['budPartner1Share', P1_RATIO, '#1e2d6b'],
+      ['budPartner2Share', P2_RATIO, '#8c6d1f'],
+      ['partner1AmountCard', P1_RATIO, '#1e2d6b'],
+      ['partner2AmountCard', P2_RATIO, '#8c6d1f']
+    ];
 
-  window.setIndexLastUpdate=function(source='حفظ محلي',at=new Date().toISOString()){
-    const payload={at,source};
-    try{localStorage.setItem(KEY,JSON.stringify(payload));}catch{}
-    paint(payload);
-  };
+    const netEl = document.getElementById('partTotalNetProfit') || document.getElementById('budNetCash');
+    const netVal = netEl ? parseFloat(String(netEl.textContent).replace(/[^\d.-]/g, '')) : NaN;
 
-  window.syncIndexLastUpdateFromCloud=async function(cfg){
-    if(!cfg||!cfg.url||!cfg.key||!cfg.bucket||!cfg.path)return;
-    const url=`${cfg.url.replace(/\/+$/,'')}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${cfg.path.split('/').map(encodeURIComponent).join('/')}?t=${Date.now()}`;
-    try{
-      const r=await fetch(url,{cache:'no-store',headers:{apikey:cfg.key,Authorization:'Bearer '+cfg.key}});
-      if(!r.ok)return;
-      const raw=await r.json();
-      if(raw&&raw.updatedAt)window.setIndexLastUpdate('السحابة',raw.updatedAt);
-    }catch{}
-  };
-
-  // ربط تلقائي خفيف مع دوال المزامنة في index.html إن وُجدت
-  ['syncCompanyWithSupabase','pullAllFromSupabase'].forEach((fnName,idx)=>{
-    const orig=window[fnName];
-    if(typeof orig==='function'&&!orig.__wrappedByUpdateBar){
-      const wrapped=async function(...args){
-        const res=await orig.apply(this,args);
-        window.setIndexLastUpdate(idx===0?'رفع للسحابة':'السحابة');
-        return res;
-      };
-      wrapped.__wrappedByUpdateBar=true;
-      window[fnName]=wrapped;
+    if (netEl && !Number.isNaN(netVal)) {
+      netEl.style.color = netVal >= 0 ? '#166534' : '#991b1b';
     }
-  });
 
-  try{paint(JSON.parse(localStorage.getItem(KEY)||'null'));}catch{paint(null);}
+    ids.forEach(([id, ratio, posColor]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = parseFloat(String(el.textContent).replace(/[^\d.-]/g, ''));
+      if (!Number.isNaN(val)) {
+        el.style.color = val >= 0 ? posColor : '#991b1b';
+      } else if (!Number.isNaN(netVal)) {
+        const expected = netVal * ratio;
+        if (typeof formatKWD === 'function') el.textContent = formatKWD(expected);
+        el.style.color = expected >= 0 ? posColor : '#991b1b';
+      }
+    });
+
+    document.querySelectorAll('#monthlyBudgetBody tr').forEach((tr) => {
+      const cells = tr.querySelectorAll('td');
+      if (cells.length >= 9) {
+        [7, 8].forEach((idx, i) => {
+          const td = cells[idx];
+          const num = parseFloat(String(td.textContent).replace(/[^\d.-]/g, ''));
+          if (!Number.isNaN(num)) {
+            td.style.color = num >= 0 ? (i === 0 ? '#1e2d6b' : '#8c6d1f') : '#991b1b';
+          }
+        });
+      }
+    });
+  }
+
+  function hookRender() {
+    applyPartnerProfitLossToBudgetData();
+    if (typeof window.renderAnnualBudget === 'function' && !window.__partnerRenderPatched) {
+      const origRender = window.renderAnnualBudget;
+      window.renderAnnualBudget = function () {
+        origRender.apply(this, arguments);
+        paintPartnerProfitLossUI();
+      };
+      window.__partnerRenderPatched = true;
+    }
+    paintPartnerProfitLossUI();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', hookRender);
+  } else {
+    hookRender();
+  }
+  window.addEventListener('load', hookRender);
 })();
 </script>
-<!-- نهاية شريط آخر تحديث -->
+
+<script>
+(function () {
+  function getWithdrawalsStorageKey() {
+    const slug = (typeof getActiveCompanySlug === 'function') ? getActiveCompanySlug() : 'mondial_default';
+    return slug === 'mondial_default' ? 'mondial_partner_withdrawals_v1' : 'wd_' + slug;
+  }
+
+  function loadWithdrawalsData() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(getWithdrawalsStorageKey()));
+      if (parsed && typeof parsed === 'object') {
+        return {
+          p1: Array.isArray(parsed.p1) ? parsed.p1 : [],
+          p2: Array.isArray(parsed.p2) ? parsed.p2 : []
+        };
+      }
+    } catch (_) {}
+    return { p1: [], p2: [] };
+  }
+
+  function saveWithdrawalsData(data) {
+    localStorage.setItem(getWithdrawalsStorageKey(), JSON.stringify(data));
+    if (typeof window.triggerAutoCloudSync === 'function') window.triggerAutoCloudSync();
+  }
+
+  function getPartnerShareFromUI(partnerKey) {
+    const elId = partnerKey === 'p1' ? 'partner1AmountCard' : 'partner2AmountCard';
+    const el = document.getElementById(elId);
+    if (!el) return 0;
+    const val = parseFloat(String(el.textContent).replace(/[^\d.-]/g, ''));
+    return Number.isNaN(val) ? 0 : val;
+  }
+
+  function fmtKWD(num) {
+    return (typeof formatKWD === 'function') ? formatKWD(num) : ('KWD ' + (parseFloat(num) || 0).toFixed(3));
+  }
+
+  window.renderPartnerWithdrawals = function () {
+    const data = loadWithdrawalsData();
+    ['p1', 'p2'].forEach(pk => {
+      const list = data[pk] || [];
+      const share = getPartnerShareFromUI(pk);
+      let runningWithdrawn = 0;
+
+      const tbody = document.getElementById(pk + 'WithdrawalsBody');
+      if (tbody) {
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="color:#777; padding:12px;">لا توجد مسحوبات مسجلة بعد.</td></tr>';
+        } else {
+          tbody.innerHTML = list.map((w, idx) => {
+            const amt = parseFloat(w.amount) || 0;
+            runningWithdrawn += amt;
+            const remAfter = share - runningWithdrawn;
+            const remCls = remAfter < 0 ? 'neg-balance' : 'pos-balance';
+            const noteTitle = w.note ? ` title="${String(w.note).replace(/"/g, '&quot;')}"` : '';
+            return `<tr${noteTitle}>
+              <td dir="ltr">${w.date || '-'}</td>
+              <td style="font-weight:bold; color:#b91c1c;">${amt.toFixed(3)}</td>
+              <td>${w.bank || '-'}</td>
+              <td dir="ltr" style="font-family:monospace; font-size:0.75rem;">${w.iban || '-'}</td>
+              <td><span class="${remCls}">${remAfter.toFixed(3)}</span></td>
+              <td class="no-print" style="white-space:nowrap;">
+                <button type="button" class="btn btn-blue" style="padding:2px 6px; font-size:0.72rem;" onclick="printSinglePartnerWithdrawalPDF('${pk}', ${idx})">PDF</button>
+                <button type="button" class="btn btn-danger" style="padding:2px 6px; font-size:0.72rem;" onclick="deletePartnerWithdrawal('${pk}', ${idx})">×</button>
+              </td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      const totalWithdrawn = list.reduce((s, w) => s + (parseFloat(w.amount) || 0), 0);
+      const remaining = share - totalWithdrawn;
+      const totEl = document.getElementById(pk + 'TotalWithdrawn');
+      const remEl = document.getElementById(pk + 'RemainingBalance');
+      const sumWEl = document.getElementById(pk === 'p1' ? 'summaryP1Withdrawn' : 'summaryP2Withdrawn');
+      const sumREl = document.getElementById(pk === 'p1' ? 'summaryP1Remaining' : 'summaryP2Remaining');
+
+      if (totEl) totEl.textContent = fmtKWD(totalWithdrawn);
+      if (sumWEl) sumWEl.textContent = fmtKWD(totalWithdrawn);
+      if (remEl) {
+        remEl.textContent = fmtKWD(remaining);
+        remEl.className = remaining < 0 ? 'neg-balance' : 'pos-balance';
+      }
+      if (sumREl) {
+        sumREl.textContent = fmtKWD(remaining);
+        sumREl.className = remaining < 0 ? 'neg-balance' : 'pos-balance';
+      }
+    });
+  };
+
+  window.addPartnerWithdrawal = function (pk) {
+    const dateEl = document.getElementById(pk + 'WdDate');
+    const amtEl = document.getElementById(pk + 'WdAmount');
+    const bankEl = document.getElementById(pk + 'WdBank');
+    const ibanEl = document.getElementById(pk + 'WdIban');
+    const noteEl = document.getElementById(pk + 'WdNote');
+
+    const amount = parseFloat(amtEl?.value);
+    if (Number.isNaN(amount) || amount <= 0) {
+      if (typeof showToast === 'function') showToast('يرجى إدخال مبلغ سحب صحيح');
+      return;
+    }
+
+    const defaultDate = (typeof getAutoDateDDMMYY === 'function') ? getAutoDateDDMMYY(0) : '';
+    const entry = {
+      id: 'WD-' + Date.now(),
+      date: (dateEl?.value || '').trim() || defaultDate,
+      amount: amount,
+      bank: (bankEl?.value || '').trim(),
+      iban: (ibanEl?.value || '').trim(),
+      note: (noteEl?.value || '').trim()
+    };
+
+    const data = loadWithdrawalsData();
+    data[pk].push(entry);
+    saveWithdrawalsData(data);
+
+    if (amtEl) amtEl.value = '';
+    if (noteEl) noteEl.value = '';
+    window.renderPartnerWithdrawals();
+    if (typeof showToast === 'function') showToast('تم تسجيل السحب وتحديث الرصيد المتبقي');
+  };
+
+  window.deletePartnerWithdrawal = function (pk, idx) {
+    const doDel = function () {
+      if (!confirm('هل تريد حذف عملية السحب هذه؟')) return;
+      const data = loadWithdrawalsData();
+      data[pk].splice(idx, 1);
+      saveWithdrawalsData(data);
+      window.renderPartnerWithdrawals();
+      if (typeof showToast === 'function') showToast('تم حذف عملية السحب');
+    };
+    if (typeof guardAction === 'function') {
+      guardAction('أدخل الرقم السري لحذف عملية السحب:', doDel);
+    } else {
+      doDel();
+    }
+  };
+
+  window.settlePartnerWithdrawals = function (pk) {
+    const label = pk === 'p1' ? 'الشريك الأول (51%)' : 'الشريك الثاني (49%)';
+    const doSettle = function () {
+      const data = loadWithdrawalsData();
+      if (!data[pk].length) {
+        if (typeof showToast === 'function') showToast('لا توجد مسحوبات لتسويتها');
+        return;
+      }
+      if (!confirm('هل تريد تسوية وتصفير سجل مسحوبات ' + label + '؟')) return;
+      data[pk] = [];
+      saveWithdrawalsData(data);
+      window.renderPartnerWithdrawals();
+      if (typeof showToast === 'function') showToast('تمت تسوية مسحوبات ' + label);
+    };
+    if (typeof guardAction === 'function') {
+      guardAction('أدخل الرقم السري لتسوية مسحوبات ' + label + ':', doSettle);
+    } else {
+      doSettle();
+    }
+  };
+
+  function buildPartnerPrintHtml(title, rowsHtml) {
+    const compName = (typeof getBranding === 'function' && getBranding().companyName) ? getBranding().companyName : '';
+    const today = (typeof getAutoDateDDMMYY === 'function') ? getAutoDateDDMMYY(0) : '';
+    return `
+      <div style="border-bottom:2px solid #1e2d6b; padding-bottom:10px; margin-bottom:16px;">
+        <h2 style="margin:0; color:#1e2d6b;">${title}</h2>
+        <div style="font-size:0.9rem; color:#555; margin-top:4px;">${compName} — تاريخ الطباعة: ${today}</div>
+      </div>
+      ${rowsHtml}
+    `;
+  }
+
+  function buildPartnerTable(pk) {
+    const data = loadWithdrawalsData();
+    const list = data[pk] || [];
+    const share = getPartnerShareFromUI(pk);
+    const label = pk === 'p1' ? 'الشريك الأول (51%)' : 'الشريك الثاني (49%)';
+    let running = 0;
+    const trs = list.length ? list.map(w => {
+      const amt = parseFloat(w.amount) || 0;
+      running += amt;
+      const rem = share - running;
+      return `<tr>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${w.date || '-'}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${amt.toFixed(3)}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${w.bank || '-'}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px; direction:ltr;">${w.iban || '-'}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px;">${w.note || '-'}</td>
+        <td style="border:1px solid #cbd5e1; padding:6px; color:${rem < 0 ? '#b91c1c' : '#166534'}; font-weight:bold;">${rem.toFixed(3)}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="6" style="border:1px solid #cbd5e1; padding:10px;">لا توجد مسحوبات</td></tr>';
+    const remTotal = share - running;
+    return `
+      <div style="margin-bottom:20px;">
+        <h3 style="margin:0 0 6px; color:#1e2d6b;">${label}</h3>
+        <div style="margin-bottom:8px; font-size:0.9rem;">
+          الحصة المستحقة: <b>${fmtKWD(share)}</b> | إجمالي المسحوبات: <b style="color:#b91c1c;">${fmtKWD(running)}</b> | المتبقي حتى التسوية: <b style="color:${remTotal < 0 ? '#b91c1c' : '#166534'};">${fmtKWD(remTotal)}</b>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:0.85rem; text-align:center;">
+          <thead>
+            <tr style="background:#eef4fc;">
+              <th style="border:1px solid #cbd5e1; padding:6px;">التاريخ</th>
+              <th style="border:1px solid #cbd5e1; padding:6px;">المبلغ (KWD)</th>
+              <th style="border:1px solid #cbd5e1; padding:6px;">البنك</th>
+              <th style="border:1px solid #cbd5e1; padding:6px;">IBAN</th>
+              <th style="border:1px solid #cbd5e1; padding:6px;">ملاحظة</th>
+              <th style="border:1px solid #cbd5e1; padding:6px;">المتبقي بعد العملية</th>
+            </tr>
+          </thead>
+          <tbody>${trs}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  window.printPartnerWithdrawalsPDF = function (pk) {
+    const area = document.getElementById('partnerPrintArea');
+    if (!area) return;
+    const label = pk === 'p1' ? 'كشف مسحوبات الشريك الأول (51%)' : 'كشف مسحوبات الشريك الثاني (49%)';
+    area.innerHTML = buildPartnerPrintHtml(label, buildPartnerTable(pk));
+    document.body.classList.add('printing-withdrawals');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-withdrawals'), 400);
+  };
+
+  window.printAllPartnerWithdrawalsPDF = function () {
+    const area = document.getElementById('partnerPrintArea');
+    if (!area) return;
+    area.innerHTML = buildPartnerPrintHtml('كشف مسحوبات الشركاء (51% / 49%)', buildPartnerTable('p1') + buildPartnerTable('p2'));
+    document.body.classList.add('printing-withdrawals');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-withdrawals'), 400);
+  };
+
+  window.printSinglePartnerWithdrawalPDF = function (pk, idx) {
+    const data = loadWithdrawalsData();
+    const w = (data[pk] || [])[idx];
+    if (!w) return;
+    const area = document.getElementById('partnerPrintArea');
+    if (!area) return;
+    const label = pk === 'p1' ? 'الشريك الأول (51%)' : 'الشريك الثاني (49%)';
+    const body = `
+      <table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">الشريك</th><td style="border:1px solid #cbd5e1; padding:8px;">${label}</td></tr>
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">التاريخ</th><td style="border:1px solid #cbd5e1; padding:8px;">${w.date || '-'}</td></tr>
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">المبلغ المسحوب</th><td style="border:1px solid #cbd5e1; padding:8px; font-weight:bold; color:#b91c1c;">${fmtKWD(w.amount)}</td></tr>
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">البنك</th><td style="border:1px solid #cbd5e1; padding:8px;">${w.bank || '-'}</td></tr>
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">IBAN</th><td style="border:1px solid #cbd5e1; padding:8px; direction:ltr; text-align:right;">${w.iban || '-'}</td></tr>
+        <tr><th style="border:1px solid #cbd5e1; padding:8px; background:#eef4fc; text-align:right;">ملاحظة</th><td style="border:1px solid #cbd5e1; padding:8px;">${w.note || '-'}</td></tr>
+      </table>
+    `;
+    area.innerHTML = buildPartnerPrintHtml('إيصال سحب شريك', body);
+    document.body.classList.add('printing-withdrawals');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-withdrawals'), 400);
+  };
+
+  function initDatesAndHook() {
+    const today = (typeof getAutoDateDDMMYY === 'function') ? getAutoDateDDMMYY(0) : '';
+    ['p1WdDate', 'p2WdDate'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value && today) el.value = today;
+    });
+    if (typeof window.renderAnnualBudget === 'function' && !window.__wdRenderHooked) {
+      const orig = window.renderAnnualBudget;
+      window.renderAnnualBudget = function () {
+        orig.apply(this, arguments);
+        window.renderPartnerWithdrawals();
+      };
+      window.__wdRenderHooked = true;
+    }
+    window.renderPartnerWithdrawals();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDatesAndHook);
+  } else {
+    initDatesAndHook();
+  }
+  window.addEventListener('load', initDatesAndHook);
+})();
+</script>
+
 </body>
 </html>
