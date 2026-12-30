@@ -16,12 +16,11 @@ button{cursor:pointer}
 .pri{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:700}
 .btn-sync-up{background:#0d5a2a;border-color:#0d5a2a;color:#fff;font-weight:700}
 .btn-sync-down{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700}
+.btn-call{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:var(--green);color:var(--greenInk);border:1.5px solid #94d3a2;border-radius:10px;padding:6px 12px;min-height:36px;font-size:.9rem;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn-call:hover{filter:brightness(0.95)}
+.btn-call-lg{padding:9px 16px;min-height:42px;font-size:1rem}
 .top-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .cloud-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:14px}
-.dt-inline{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f4f8f9;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:.9rem;color:var(--ink)}
-.dt-inline .sep{color:var(--mute)}
-.dt-inline .val{font-weight:700;color:var(--brand);direction:ltr;unicode-bidi:isolate}
-.dt-inline .src{font-size:.8rem;padding:2px 8px;border-radius:999px;background:#e2ecee;color:var(--ink)}
 .cloud-status{font-size:.9rem;color:var(--mute);width:100%;text-align:center;margin-top:2px}
 .cloud-status.ok{color:var(--greenInk);font-weight:700}
 .cloud-status.err{color:var(--redInk);font-weight:700}
@@ -32,7 +31,7 @@ button{cursor:pointer}
 .co b{display:block;font-size:1.1rem;color:var(--brand)}
 .co span{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}.co i{font-style:normal;color:var(--mute)}
 .co-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.co-actions button{flex:1 1 auto;min-height:36px;padding:6px 10px;font-size:.9rem}
+.co-actions button,.co-actions a{flex:1 1 auto;min-height:36px;padding:6px 10px;font-size:.9rem}
 .del .co{border:2px dashed var(--redInk)}
 .scroll{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;text-align:center;white-space:nowrap}th,td{padding:9px 11px}th{color:var(--mute);border-bottom:1px solid var(--line)}
@@ -65,7 +64,6 @@ const KEY='companies-v1';
 const AUTH_HASH_KEY='companies-v1-pass-hash';
 const AUTH_SESSION_KEY='companies-v1-unlocked';
 const CLOUD_CFG_KEY='companies-v1-cloud-cfg';
-const LAST_UPDATE_KEY='companies-v1-last-update';
 const DEFAULT_HASH='158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab';
 
 const DEFAULT_CLOUD={
@@ -84,7 +82,7 @@ function closeModal(){dlgBackdrop.classList.remove('open');dlg.innerHTML='';}
 dlgBackdrop.addEventListener('click',e=>{if(e.target===dlgBackdrop)closeModal();});
 
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const FIELDS=[['name','اسم الشركة','text'],['emp','اسم الموظف','text'],['law','رقم القانون','text'],['file','رقم الملف','text'],['shoon','الشؤون','text'],['dakhl','الداخلية','text'],['fee','القيمة الشهرية','number'],['exp','انتهاء الرخصة','date']];
+const FIELDS=[['name','اسم الشركة','text'],['emp','اسم الموظف','text'],['law','رقم الهاتف','text'],['file','رقم الملف','text'],['shoon','الشؤون','text'],['dakhl','الداخلية','text'],['fee','القيمة الشهرية','number'],['exp','انتهاء الرخصة','date']];
 const SAMPLE={id:'sample',name:'شركة تجريبية (مثال)',emp:'موظف',law:'1',file:'100',shoon:'200',dakhl:'300',fee:50,exp:(new Date().getFullYear()+1)+'-12-31',paid:{},notes:''};
 
 let list=[], view=null, year=new Date().getFullYear(), deleting=false, canSave=true, unlocked=false, lockErr='';
@@ -170,46 +168,6 @@ function setPassHash(val){safeSet(localStorage,AUTH_HASH_KEY,val);}
 function isSessionUnlocked(){return safeGet(sessionStorage,AUTH_SESSION_KEY,'')==='1';}
 function setSessionUnlocked(v){unlocked=v;if(v)safeSet(sessionStorage,AUTH_SESSION_KEY,'1');else safeDel(sessionStorage,AUTH_SESSION_KEY);}
 
-function formatDateTimeParts(iso){
-  const d=iso?new Date(iso):null;
-  if(!d||Number.isNaN(d.getTime()))return{date:'--/--/----',time:'--:--'};
-  const day=String(d.getDate()).padStart(2,'0');
-  const month=String(d.getMonth()+1).padStart(2,'0');
-  const year=d.getFullYear();
-  let h=d.getHours();
-  const min=String(d.getMinutes()).padStart(2,'0');
-  const period=h>=12?'م':'ص';
-  h=h%12||12;
-  return{date:`${day}/${month}/${year}`,time:`${String(h).padStart(2,'0')}:${min} ${period}`};
-}
-
-function getLastUpdate(){
-  try{
-    const raw=safeGet(localStorage,LAST_UPDATE_KEY,null);
-    if(raw){
-      const parsed=JSON.parse(raw);
-      if(parsed&&parsed.at)return{at:parsed.at,source:parsed.source||'حفظ محلي'};
-    }
-  }catch{}
-  return{at:'',source:'غير مسجّل'};
-}
-
-function paintLastUpdate(){
-  const info=getLastUpdate();
-  const parts=formatDateTimeParts(info.at);
-  const dEl=document.getElementById('lastUpdateDate');
-  const tEl=document.getElementById('lastUpdateTime');
-  const sEl=document.getElementById('lastUpdateSource');
-  if(dEl)dEl.textContent=parts.date;
-  if(tEl)tEl.textContent=parts.time;
-  if(sEl)sEl.textContent=info.source;
-}
-
-function recordLastUpdate(source='حفظ محلي',at=new Date().toISOString()){
-  safeSet(localStorage,LAST_UPDATE_KEY,JSON.stringify({at,source}));
-  paintLastUpdate();
-}
-
 function getCloudCfg(){
   try{
     const raw=safeGet(localStorage,CLOUD_CFG_KEY,null);
@@ -232,7 +190,6 @@ function setCloudStatus(text,type=''){
   cloudStatus={text,type};
   const el=document.getElementById('cloudStatus');
   if(el){el.textContent=text;el.className='cloud-status'+(type?' '+type:'');}
-  paintLastUpdate();
 }
 
 function cleanReceipts(a,old){
@@ -240,12 +197,17 @@ function cleanReceipts(a,old){
   return Number(old)>0?[{date:'',name:'رصيد سابق',amount:Number(old)}]:[];
 }
 
+function cleanPhoneHref(p){
+  const s=String(p||'').trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
+  return s.replace(/[^\d+]/g,'');
+}
+
 let receipts=[];
 try{const raw=safeGet(localStorage,KEY,null);list=raw?JSON.parse(raw):[SAMPLE];if(!Array.isArray(list))list=[SAMPLE];}catch{canSave=false;list=[SAMPLE];}
 try{receipts=cleanReceipts(JSON.parse(safeGet(localStorage,KEY+'-receipts','null')),safeGet(localStorage,KEY+'-received',null));}catch{}
 
-const save=(track=true)=>{if(canSave&&!safeSet(localStorage,KEY,JSON.stringify(list)))canSave=false;if(track)recordLastUpdate('حفظ محلي');};
-const saveReceipts=(track=true)=>{if(canSave&&!safeSet(localStorage,KEY+'-receipts',JSON.stringify(receipts)))canSave=false;if(track)recordLastUpdate('حفظ محلي');};
+const save=()=>{if(canSave&&!safeSet(localStorage,KEY,JSON.stringify(list)))canSave=false;};
+const saveReceipts=()=>{if(canSave&&!safeSet(localStorage,KEY+'-receipts',JSON.stringify(receipts)))canSave=false;};
 const total=()=>receipts.reduce((a,r)=>a+(Number(r.amount)||0),0);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>(Math.round((Number(n)||0)*1000)/1000).toLocaleString('en-US',{maximumFractionDigits:3});
@@ -317,8 +279,7 @@ async function uploadToCloud(){
   const cfg=getCloudCfg();
   if(!cfg.key){cloudCfgDialog(()=>uploadToCloud());return;}
   setCloudStatus('جاري رفع الملفات والتعديلات إلى السحابة...','warn');
-  const updatedAt=new Date().toISOString();
-  const payload=JSON.stringify({companies:list,receipts,updatedAt},null,2);
+  const payload=JSON.stringify({companies:list,receipts,updatedAt:new Date().toISOString()},null,2);
   const endpoint=`${cfg.url}/storage/v1/object/${encodeURIComponent(cfg.bucket)}/${cfg.path.split('/').map(encodeURIComponent).join('/')}`;
   try{
     const res=await fetch(endpoint,{
@@ -335,9 +296,8 @@ async function uploadToCloud(){
       const errTxt=await res.text().catch(()=>String(res.status));
       throw new Error(`HTTP ${res.status}: ${errTxt.slice(0,120)}`);
     }
-    recordLastUpdate('رفع للسحابة',updatedAt);
-    const parts=formatDateTimeParts(updatedAt);
-    setCloudStatus(`تم رفع الملفات الجديدة بنجاح (${list.length} شركة) — ${parts.date} | ${parts.time}`,'ok');
+    const t=new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'});
+    setCloudStatus(`تم رفع الملفات الجديدة بنجاح (${list.length} شركة) الساعة ${t}`,'ok');
     message(`تم رفع الملفات والتعديلات إلى السحابة بنجاح.\nعدد الشركات المرفوعة: ${list.length}`);
   }catch(err){
     setCloudStatus('فشل الرفع إلى السحابة: '+err.message,'err');
@@ -373,15 +333,13 @@ async function pullFromCloud(silent=false){
     }
     const raw=await res.json();
     const data=clean(raw.companies||raw);
-    const cloudAt=raw&&raw.updatedAt?raw.updatedAt:new Date().toISOString();
     const applyPull=()=>{
       list=data;
-      if(raw.companies){receipts=cleanReceipts(raw.receipts,raw.received);saveReceipts(false);}
+      if(raw.companies){receipts=cleanReceipts(raw.receipts,raw.received);saveReceipts();}
       deleting=false;
-      save(false);
-      recordLastUpdate('السحابة',cloudAt);
-      const parts=formatDateTimeParts(cloudAt);
-      setCloudStatus(`تم تحديث الملف من السحابة بنجاح (${list.length} شركة) — ${parts.date} | ${parts.time}`,'ok');
+      save();
+      const t=new Date().toLocaleTimeString('ar-KW',{hour:'2-digit',minute:'2-digit'});
+      setCloudStatus(`تم تحديث الملف من السحابة بنجاح (${list.length} شركة) الساعة ${t}`,'ok');
       render();
       if(!silent)message(`تم جلب أحدث نسخة من السحابة بنجاح.\nعدد الشركات: ${list.length}`);
     };
@@ -453,19 +411,13 @@ function render(){
     <button type="button" class="btn-sync-up" data-act="cloud-up">رفع الملفات الجديدة</button>
     <button type="button" class="btn-sync-down" data-act="cloud-down">تحديث الملف</button>
     <button type="button" data-act="cloud-cfg">${cfg.key?'إعداد السحابة ✓':'إعداد السحابة'}</button>
-    <div id="lastUpdateInline" class="dt-inline">
-      <span>التاريخ: <strong id="lastUpdateDate" class="val">--/--/----</strong></span>
-      <span class="sep">|</span>
-      <span>الوقت: <strong id="lastUpdateTime" class="val">--:--</strong></span>
-      <span id="lastUpdateSource" class="src">غير مسجّل</span>
-    </div>
     <div id="cloudStatus" class="cloud-status${cloudStatus.type?' '+cloudStatus.type:''}">${esc(cloudStatus.text)}</div>
   </div>`;
   if(!c){
     const sum=list.reduce((a,x)=>{const r=calc(x);a.p+=r.paid;a.l+=r.left;return a;},{p:0,l:0});
     app.innerHTML=`${topBar}<h1>حساب الشركات</h1>${warn}
     ${deleting?'<p style="text-align:center">اضغط على الشركة المراد حذفها</p>':''}
-    <div class="grid ${deleting?'del':''}">${list.map(x=>{const r=calc(x);return `<div class="co" data-open="${x.id}"><b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button></div></div>`}).join('')||'<p>لا توجد شركات بعد.</p>'}</div>
+    <div class="grid ${deleting?'del':''}">${list.map(x=>{const r=calc(x);const tel=cleanPhoneHref(x.law);return `<div class="co" data-open="${x.id}"><b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button>${tel?`<a class="btn-call" href="tel:${esc(tel)}" title="اتصال بـ ${esc(x.law)}">📞 اتصال</a>`:''}</div></div>`}).join('')||'<p>لا توجد شركات بعد.</p>'}</div>
     <div class="bar"><button class="pri" data-act="add">إضافة بيانات شركة جديدة</button>
     <button data-act="del">${deleting?'إلغاء الحذف':'حذف شركة'}</button>
     <button data-act="backup">حفظ نسخة احتياطية (JSON)</button>
@@ -473,19 +425,18 @@ function render(){
     <button data-act="receipts">المبالغ المستلمة</button></div>
     <h1 style="font-size:1.2rem">القيمة الكلية للشركات</h1>
     <div class="tot"><div>المدفوع<b>${money(sum.p)}</b></div><div>المبالغ المستلمة<b>${money(total())}</b></div><div>المتبقي<b>${money(sum.p-total())}</b></div><div>إجمالي قيمة الأشهر<b>${money(sum.p+sum.l)}</b></div></div>`;
-    paintLastUpdate();
     return;
   }
   const r=calc(c);
-  const cols=[['اسم الموظف',c.emp],['رقم القانون',c.law],['رقم الملف',c.file],['الشؤون',c.shoon],['الداخلية',c.dakhl],['القيمة الشهرية',money(c.fee)],['انتهاء الرخصة',dmy(c.exp)],['المدة المتبقية',r.days+' يوم'],['الأشهر المتبقية',r.n]];
-  app.innerHTML=`${topBar}<button class="pri" data-act="home">رجوع للشاشة الرئيسية</button><h1>${esc(c.name)}</h1>${warn}
-  <div class="scroll"><table><tr>${cols.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${cols.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr></table></div>
+  const tel=cleanPhoneHref(c.law);
+  const cols=[['اسم الموظف',c.emp],['رقم الهاتف',c.law],['رقم الملف',c.file],['الشؤون',c.shoon],['الداخلية',c.dakhl],['القيمة الشهرية',money(c.fee)],['انتهاء الرخصة',dmy(c.exp)],['المدة المتبقية',r.days+' يوم'],['الأشهر المتبقية',r.n]];
+  app.innerHTML=`${topBar}<button class="pri" data-act="home">رجوع للشاشة الرئيسية</button><h1>${esc(c.name)}</h1>${tel?`<div style="text-align:center;margin-bottom:14px"><a class="btn-call btn-call-lg" href="tel:${esc(tel)}" dir="ltr">📞 اتصال مباشر: ${esc(c.law)}</a></div>`:''}${warn}
+  <div class="scroll"><table><tr>${cols.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${cols.map((x,i)=>i===1&&tel?`<td><a href="tel:${esc(tel)}" dir="ltr" style="color:var(--greenInk);font-weight:700;text-decoration:none">📞 ${esc(x[1])}</a></td>`:`<td>${esc(x[1])}</td>`).join('')}</tr></table></div>
   <div class="year"><button data-year="-1">‹</button>${year}<button data-year="1">›</button></div>
   <div class="months">${MONTHS.map((name,i)=>{const k=year+'-'+String(i+1).padStart(2,'0'),p=Object.prototype.hasOwnProperty.call(c.paid||{},k);return `<button class="m ${p?'paid':''}" data-month="${k}">${name}<small>${money(p?c.paid[k]:c.fee)}</small></button>`}).join('')}</div>
   <div class="tot"><div>القيمة الفعلية المدفوعة<b>${money(r.paid)}</b></div><div>القيمة المتبقية<b>${money(r.left)}</b></div></div>
   <label style="margin-top:18px">الملاحظات<textarea data-notes rows="5" style="display:block;width:100%">${esc(c.notes||'')}</textarea></label>
   <div class="bar"><button class="pri" data-act="home">القائمة الرئيسية</button><button data-act="edit">تعديل البيانات</button></div>`;
-  paintLastUpdate();
 }
 
 function form(c){
@@ -576,7 +527,7 @@ function restore(){
     try{
       const raw=JSON.parse(await input.files[0].text()),data=clean(raw.companies||raw);
       message('ستحل النسخة ('+data.length+' شركة) محل البيانات الحالية. هل تريد المتابعة؟',()=>{
-        list=data;if(raw.companies){receipts=cleanReceipts(raw.receipts,raw.received);saveReceipts(false);}
+        list=data;if(raw.companies){receipts=cleanReceipts(raw.receipts,raw.received);saveReceipts();}
         deleting=false;save();render();
       });
     }catch{message('تعذّرت قراءة الملف.');}
@@ -586,6 +537,7 @@ function restore(){
 
 app.oninput=ev=>{if(!ev.target.matches('[data-notes]'))return;const c=list.find(x=>x.id===view);if(c){c.notes=ev.target.value;save();}};
 app.onclick=ev=>{
+  if(ev.target.closest('a[href^="tel:"]'))return;
   const b=ev.target.closest('button');
   if(b){
     const {open,editCo,act,month,year:step}=b.dataset;
