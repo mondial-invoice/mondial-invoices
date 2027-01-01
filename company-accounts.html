@@ -39,7 +39,7 @@ button{cursor:pointer}
 .co.due-paid{border:2px solid #16a34a;box-shadow:0 6px 16px -10px rgba(22,163,74,.32)}
 .co.out-collection{background:var(--outBg);border:2px solid var(--outBorder);box-shadow:0 8px 18px -8px rgba(190,24,93,.32)}
 .co.out-collection b{color:var(--outInk)}
-.co-overdue-bg{position:absolute !important;inset:0;z-index:0 !important;display:flex;align-items:center;justify-content:center;font-size:7.5rem;font-weight:900;line-height:1;color:rgba(220,38,38,.14);pointer-events:none;user-select:none}
+.co-overdue-bg{position:absolute !important;inset:0;z-index:0 !important;display:flex;align-items:center;justify-content:center;font-size:7.5rem;font-weight:900;line-height:1;color:rgba(220,38,38,.14);-webkit-text-stroke:1.5px #000;pointer-events:none;user-select:none}
 .co-badge-updated{position:absolute !important;top:8px;left:8px;z-index:2 !important;background:var(--amber);color:var(--amberInk);border:1.5px solid #f59e0b;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;pointer-events:none;box-shadow:0 2px 6px rgba(245,158,11,.25)}
 .del .co{border:2px dashed var(--redInk)}
 .scroll{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
@@ -544,7 +544,7 @@ function render(){
         ?`<a class="co-call-btn" href="tel:${esc(tel)}" data-call-stop="1">📞 اتصال</a>`
         :`<span class="co-call-btn disabled" data-call-stop="1">📞 لا يوجد رقم</span>`;
       const colBtn=`<button type="button" class="co-col-btn ${isOut?'out':'in'}" data-toggle-col="${x.id}">${isOut?'خارج التحصيل':'داخل التحصيل'}</button>`;
-      return `<div class="co ${statusCls}" data-open="${x.id}">${!isOut&&overdue>0?`<div class="co-overdue-bg" aria-hidden="true">${overdue}</div>`:''}${isUpdated?'<div class="co-badge-updated">مُعدّل</div>':''}<b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button></div>${callHtml}${colBtn}</div>`;
+      return `<div class="co ${statusCls}" data-open="${x.id}">${overdue>0?`<div class="co-overdue-bg" aria-hidden="true">${overdue}</div>`:''}${isUpdated?'<div class="co-badge-updated">مُعدّل</div>':''}<b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button></div>${callHtml}${colBtn}</div>`;
     }).join('')||'<p>لا توجد شركات بعد.</p>'}</div>
     <div class="bar"><button class="pri" data-act="add">إضافة بيانات شركة جديدة</button>
     <button data-act="del">${deleting?'إلغاء الحذف':'حذف شركة'}</button>
