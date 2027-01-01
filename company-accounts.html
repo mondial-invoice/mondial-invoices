@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>حساب الشركات</title>
 <style>
-:root{--bg:#eef3f4;--card:#fff;--ink:#14282d;--mute:#5b7177;--line:#b9cbd0;--brand:#0f5e6e;--on:#fff;--red:#f6c3cf;--redInk:#7c1430;--green:#bfe6c9;--greenInk:#0d5a2a;--amber:#fef3c7;--amberInk:#92400e}
+:root{--bg:#eef3f4;--card:#fff;--ink:#14282d;--mute:#5b7177;--line:#b9cbd0;--brand:#0f5e6e;--on:#fff;--red:#f6c3cf;--redInk:#7c1430;--green:#bfe6c9;--greenInk:#0d5a2a;--amber:#fef3c7;--amberInk:#92400e;--outBg:#fff1f5;--outBorder:#be185d;--outInk:#9d174d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tahoma,Arial,sans-serif}
 main{max-width:1000px;margin:auto;padding:16px}
@@ -23,17 +23,24 @@ button{cursor:pointer}
 .cloud-status.err{color:var(--redInk);font-weight:700}
 .cloud-status.warn{color:var(--amberInk);font-weight:700}
 .bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:18px 0}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.co{position:relative;overflow:hidden;text-align:right;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:box-shadow .2s ease,border-color .2s ease}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.co{position:relative;overflow:hidden;text-align:right;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;transition:box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
 .co > *{position:relative;z-index:1}
 .co b{display:block;font-size:1.1rem;color:var(--brand)}
 .co span{display:flex;justify-content:space-between;gap:8px;font-size:.92rem}.co i{font-style:normal;color:var(--mute)}
 .co-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .co-actions button{flex:1 1 auto;min-height:36px;padding:6px 10px;font-size:.9rem}
+.co-call-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:38px;margin-top:6px;padding:6px 10px;border-radius:10px;background:#d1fae5;border:1.5px solid #86efac;color:#065f46;font-weight:700;text-decoration:none;font-size:.95rem}
+.co-call-btn.disabled{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8;pointer-events:none}
+.co-col-btn{width:100%;min-height:38px;margin-top:6px;padding:6px 10px;border-radius:10px;font-weight:700;font-size:.92rem}
+.co-col-btn.in{background:#dcfce7;border:1.5px solid #86efac;color:#166534}
+.co-col-btn.out{background:#fce7f3;border:1.5px solid #f472b6;color:#9d174d}
 .co.due-unpaid{border-color:#dc2626;box-shadow:0 12px 24px -8px rgba(220,38,38,.45)}
 .co.due-paid{border:2px solid #16a34a;box-shadow:0 6px 16px -10px rgba(22,163,74,.32)}
+.co.out-collection{background:var(--outBg);border:2px solid var(--outBorder);box-shadow:0 8px 18px -8px rgba(190,24,93,.32)}
+.co.out-collection b{color:var(--outInk)}
 .co-overdue-bg{position:absolute !important;inset:0;z-index:0 !important;display:flex;align-items:center;justify-content:center;font-size:7.5rem;font-weight:900;line-height:1;color:rgba(220,38,38,.14);pointer-events:none;user-select:none}
-.co-badge-updated{position:absolute !important;top:8px;left:8px;z-index:2 !important;background:var(--amber);color:var(--amberInk);border:1px solid #f59e0b;border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:700;pointer-events:none}
+.co-badge-updated{position:absolute !important;top:8px;left:8px;z-index:2 !important;background:var(--amber);color:var(--amberInk);border:1.5px solid #f59e0b;border-radius:999px;padding:2px 9px;font-size:.78rem;font-weight:700;pointer-events:none;box-shadow:0 2px 6px rgba(245,158,11,.25)}
 .del .co{border:2px dashed var(--redInk)}
 .scroll{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
 table{width:100%;border-collapse:collapse;text-align:center;white-space:nowrap}th,td{padding:9px 11px}th{color:var(--mute);border-bottom:1px solid var(--line)}
@@ -44,11 +51,14 @@ table{width:100%;border-collapse:collapse;text-align:center;white-space:nowrap}t
 .year{display:flex;justify-content:center;align-items:center;gap:14px;margin:18px 0 10px;font-weight:700}
 .tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px;text-align:center}
 .tot div{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px}.tot b{display:block;font-size:1.4rem}
+.out-tot-box{margin-top:14px;background:var(--outBg);border:2px solid var(--outBorder);border-radius:12px;padding:14px;text-align:center;color:var(--outInk)}
+.out-tot-box h2{margin:0 0 8px;font-size:1.15rem}
+.out-tot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.out-tot-grid div{background:#fff;border:1.5px solid #f472b6;border-radius:10px;padding:10px}
+.out-tot-grid b{display:block;font-size:1.3rem;color:var(--outInk)}
 .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
 .modal-backdrop.open{display:flex}
 .modal-box{border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:min(480px,94vw);max-height:90vh;overflow:auto;padding:18px}
-.diff-list{margin:10px 0;padding:0 18px 0 0;font-size:.94rem;line-height:1.7}
-.diff-list li{margin-bottom:4px}
 label{display:block;margin-bottom:10px}label input{width:100%}
 .lock-wrap{min-height:80vh;display:grid;place-items:center;padding:16px}
 .lock-card{width:min(380px,100%);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:22px;text-align:center}
@@ -88,8 +98,8 @@ function closeModal(){dlgBackdrop.classList.remove('open');dlg.innerHTML='';}
 dlgBackdrop.addEventListener('click',e=>{if(e.target===dlgBackdrop)closeModal();});
 
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const FIELDS=[['name','اسم الشركة','text'],['emp','اسم الموظف','text'],['law','رقم القانون','text'],['file','رقم الملف','text'],['shoon','الشؤون','text'],['dakhl','الداخلية','text'],['fee','القيمة الشهرية','number'],['exp','انتهاء الرخصة','date']];
-const SAMPLE={id:'sample',name:'شركة تجريبية (مثال)',emp:'موظف',law:'1',file:'100',shoon:'200',dakhl:'300',fee:50,exp:(new Date().getFullYear()+1)+'-12-31',paid:{},notes:''};
+const FIELDS=[['name','اسم الشركة','text'],['emp','اسم الموظف','text'],['law','التلفون','text'],['file','رقم الملف','text'],['shoon','الشؤون','text'],['dakhl','الداخلية','text'],['fee','القيمة الشهرية','number'],['exp','انتهاء الرخصة','date']];
+const SAMPLE={id:'sample',name:'شركة تجريبية (مثال)',emp:'موظف',law:'',file:'100',shoon:'200',dakhl:'300',fee:50,exp:(new Date().getFullYear()+1)+'-12-31',paid:{},notes:'',outOfCollection:false};
 
 let list=[], view=null, year=new Date().getFullYear(), deleting=false, canSave=true, unlocked=false, lockErr='';
 let cloudStatus={text:'لم تتم المزامنة بعد — اضغط «إعداد السحابة» لمرة واحدة لإدخال المفتاح (Anon Key) ثم استخدم الأزرار.',type:''};
@@ -184,6 +194,21 @@ function loadChangedNames(){
 function saveChangedNames(){
   safeSet(localStorage,CHANGED_COMPANIES_KEY,JSON.stringify([...changedCompanyNames]));
 }
+function markCompanyChanged(c){
+  if(!c)return;
+  const n=String(c.name||'').trim();
+  if(!n)return;
+  changedCompanyNames.add(n);
+  saveChangedNames();
+}
+function clearCompanyUpdatedBadge(c){
+  if(!c)return;
+  const n=String(c.name||'').trim();
+  if(changedCompanyNames.has(n)){
+    changedCompanyNames.delete(n);
+    saveChangedNames();
+  }
+}
 loadChangedNames();
 
 function formatSyncTime(iso){
@@ -235,6 +260,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const money=n=>(Math.round((Number(n)||0)*1000)/1000).toLocaleString('en-US',{maximumFractionDigits:3});
 const short=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const [y,m,d]=s.split('-');return d+'/'+m+'/'+y.slice(2);};
 const dmy=s=>{const sh=short(s);return sh?'\u2066'+sh+'\u2069':'-';};
+const cleanPhone=p=>String(p||'').replace(/[^\d+]/g,'');
 
 function toISO(v){
   v=String(v||'').trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
@@ -278,56 +304,30 @@ function diffState(oldList,oldReceipts,newList,newReceipts){
       touched.add(name);
       continue;
     }
-    const coDiff=[];
-    if(String(o.emp||'')!==String(n.emp||''))coDiff.push(`الموظف: ${o.emp||'-'} ← ${n.emp||'-'}`);
-    if(String(o.law||'')!==String(n.law||''))coDiff.push(`رقم القانون: ${o.law||'-'} ← ${n.law||'-'}`);
-    if(String(o.file||'')!==String(n.file||''))coDiff.push(`رقم الملف: ${o.file||'-'} ← ${n.file||'-'}`);
-    if(String(o.shoon||'')!==String(n.shoon||''))coDiff.push(`الشؤون: ${o.shoon||'-'} ← ${n.shoon||'-'}`);
-    if(String(o.dakhl||'')!==String(n.dakhl||''))coDiff.push(`الداخلية: ${o.dakhl||'-'} ← ${n.dakhl||'-'}`);
-    if(Number(o.fee)!==Number(n.fee))coDiff.push(`القيمة الشهرية: ${money(o.fee)} ← ${money(n.fee)}`);
-    if(o.exp!==n.exp)coDiff.push(`انتهاء الرخصة: ${dmy(o.exp)} ← ${dmy(n.exp)}`);
-    if(String(o.notes||'')!==String(n.notes||''))coDiff.push('تعديل الملاحظات');
+    let changed=false;
+    if(String(o.emp||'')!==String(n.emp||''))changed=true;
+    if(String(o.law||'')!==String(n.law||''))changed=true;
+    if(String(o.file||'')!==String(n.file||''))changed=true;
+    if(String(o.shoon||'')!==String(n.shoon||''))changed=true;
+    if(String(o.dakhl||'')!==String(n.dakhl||''))changed=true;
+    if(Number(o.fee)!==Number(n.fee))changed=true;
+    if(o.exp!==n.exp)changed=true;
+    if(String(o.notes||'')!==String(n.notes||''))changed=true;
+    if(Boolean(o.outOfCollection)!==Boolean(n.outOfCollection))changed=true;
 
     const oPaid=o.paid||{}, nPaid=n.paid||{};
-    const keys=[...new Set([...Object.keys(oPaid),...Object.keys(nPaid)])].sort();
+    const keys=[...new Set([...Object.keys(oPaid),...Object.keys(nPaid)])];
     for(const k of keys){
       const hasO=Object.prototype.hasOwnProperty.call(oPaid,k);
       const hasN=Object.prototype.hasOwnProperty.call(nPaid,k);
-      if(!hasO&&hasN)coDiff.push(`سداد شهر ${k}`);
-      else if(hasO&&!hasN)coDiff.push(`إلغاء سداد شهر ${k}`);
-      else if(Number(oPaid[k])!==Number(nPaid[k]))coDiff.push(`تعديل مبلغ ${k}: ${money(oPaid[k])} ← ${money(nPaid[k])}`);
+      if(hasO!==hasN||Number(oPaid[k])!==Number(nPaid[k])){changed=true;break;}
     }
-    if(coDiff.length){
+    if(changed){
       touched.add(name);
-      coDiff.forEach(d=>changes.push(`${name}: ${d}`));
+      changes.push(name);
     }
-  }
-  for(const [name] of oldMap){
-    if(!newMap.has(name))changes.push(`حذف شركة: ${name}`);
-  }
-
-  const oldSum=oldReceipts.reduce((s,r)=>s+(Number(r.amount)||0),0);
-  const newSum=newReceipts.reduce((s,r)=>s+(Number(r.amount)||0),0);
-  if(oldReceipts.length!==newReceipts.length||oldSum!==newSum){
-    changes.push(`المبالغ المستلمة: ${money(oldSum)} (${oldReceipts.length}) ← ${money(newSum)} (${newReceipts.length})`);
   }
   return {changes,touched:[...touched]};
-}
-
-function showDiffModal(title,syncTimeText,changes,onConfirm,confirmLabel='موافق وتحديث'){
-  const listHtml=changes.length
-    ?`<ul class="diff-list">${changes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`
-    :'<p class="hint" style="margin-top:8px">لا توجد فروقات عن النسخة الحالية على هذا الجهاز.</p>';
-  dlg.innerHTML=`<h3 style="margin-top:0">${esc(title)}</h3>
-    <p class="hint" style="margin-top:0">وقت آخر رفع فعلي على السحابة: <b>${esc(syncTimeText)}</b></p>
-    ${listHtml}
-    <div class="bar">
-      ${onConfirm?`<button type="button" class="pri" data-yes>${esc(confirmLabel)}</button>`:''}
-      <button type="button" data-no>${onConfirm?'إلغاء':'حسناً'}</button>
-    </div>`;
-  if(onConfirm)dlg.querySelector('[data-yes]').onclick=()=>{closeModal();onConfirm();};
-  dlg.querySelector('[data-no]').onclick=closeModal;
-  openModal();
 }
 
 function calc(c){
@@ -449,33 +449,17 @@ async function pullFromCloud(silent=false){
     const syncTimeText=formatSyncTime(remoteUpdatedAt);
     const {changes,touched}=diffState(list,receipts,data,nextReceipts);
 
-    const applyPull=()=>{
-      list=data;
-      if(raw.companies){receipts=nextReceipts;saveReceipts();}
-      deleting=false;
-      save();
-      if(remoteUpdatedAt)safeSet(localStorage,LAST_UPDATED_AT_KEY,remoteUpdatedAt);
-      if(touched.length){
-        changedCompanyNames=new Set(touched);
-        saveChangedNames();
-      }
-      setCloudStatus(`آخر رفع على السحابة: ${syncTimeText} (${list.length} شركة)${changes.length?` — ${changes.length} تعديل جديد`:' — محدّث'}`,changes.length?'warn':'ok');
-      render();
-    };
-
-    if(silent){
-      applyPull();
-      if(changes.length){
-        showDiffModal('تم العثور على تعديلات جديدة في السحابة',syncTimeText,changes,null);
-      }
-    }else{
-      if(!changes.length){
-        applyPull();
-        showDiffModal('الملف محدّث بالفعل',syncTimeText,[],null);
-      }else{
-        showDiffModal('تعديلات جديدة في السحابة قبل التحديث',syncTimeText,changes,applyPull,'تحديث الملف الآن');
-      }
+    list=data;
+    if(raw.companies){receipts=nextReceipts;saveReceipts();}
+    deleting=false;
+    save();
+    if(remoteUpdatedAt)safeSet(localStorage,LAST_UPDATED_AT_KEY,remoteUpdatedAt);
+    if(touched.length){
+      touched.forEach(n=>changedCompanyNames.add(n));
+      saveChangedNames();
     }
+    setCloudStatus(`آخر رفع على السحابة: ${syncTimeText} (${list.length} شركة)${changes.length?` — تم تمييز ${changes.length} شركة معدّلة`:' — محدّث'}`,changes.length?'warn':'ok');
+    render();
   }catch(err){
     setCloudStatus('فشل جلب التحديث من السحابة: '+err.message,'err');
     if(!silent)message('تعذّر جلب التحديث من السحابة:\n'+err.message);
@@ -543,27 +527,44 @@ function render(){
     <div id="cloudStatus" class="cloud-status${cloudStatus.type?' '+cloudStatus.type:''}">${esc(cloudStatus.text)}</div>
   </div>`;
   if(!c){
-    const sum=list.reduce((a,x)=>{const r=calc(x);a.p+=r.paid;a.l+=r.left;return a;},{p:0,l:0});
+    const sumIn=list.filter(x=>!x.outOfCollection).reduce((a,x)=>{const r=calc(x);a.p+=r.paid;a.l+=r.left;return a;},{p:0,l:0});
+    const outList=list.filter(x=>x.outOfCollection);
+    const sumOut=outList.reduce((a,x)=>{const r=calc(x);a.p+=r.paid;a.l+=r.left;return a;},{p:0,l:0});
+
     app.innerHTML=`${topBar}<h1>حساب الشركات</h1>${warn}
     ${deleting?'<p style="text-align:center">اضغط على الشركة المراد حذفها</p>':''}
     <div class="grid ${deleting?'del':''}">${list.map(x=>{
       const r=calc(x);
-      const statusCls=isCurrentMonthPaid(x)?'due-paid':'due-unpaid';
+      const isOut=Boolean(x.outOfCollection);
+      const statusCls=isOut?'out-collection':(isCurrentMonthPaid(x)?'due-paid':'due-unpaid');
       const overdue=overdueCountYTD(x);
       const isUpdated=changedCompanyNames.has(String(x.name||'').trim());
-      return `<div class="co ${statusCls}" data-open="${x.id}">${overdue>0?`<div class="co-overdue-bg" aria-hidden="true">${overdue}</div>`:''}${isUpdated?'<div class="co-badge-updated">مُعدّل</div>':''}<b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button></div></div>`;
+      const tel=cleanPhone(x.law);
+      const callHtml=tel
+        ?`<a class="co-call-btn" href="tel:${esc(tel)}" data-call-stop="1">📞 اتصال</a>`
+        :`<span class="co-call-btn disabled" data-call-stop="1">📞 لا يوجد رقم</span>`;
+      const colBtn=`<button type="button" class="co-col-btn ${isOut?'out':'in'}" data-toggle-col="${x.id}">${isOut?'خارج التحصيل':'داخل التحصيل'}</button>`;
+      return `<div class="co ${statusCls}" data-open="${x.id}">${!isOut&&overdue>0?`<div class="co-overdue-bg" aria-hidden="true">${overdue}</div>`:''}${isUpdated?'<div class="co-badge-updated">مُعدّل</div>':''}<b>${esc(x.name)}</b>${[['الموظف',x.emp],['رقم الملف',x.file],['انتهاء الرخصة',dmy(x.exp)],['الأشهر المتبقية',r.n],['القيمة الشهرية',money(x.fee)],['المتبقي',money(r.left)]].map(([a,b])=>`<span><i>${a}</i>${esc(b)}</span>`).join('')}<div class="co-actions"><button type="button" class="pri" data-open="${x.id}">فتح والسداد</button><button type="button" data-edit-co="${x.id}">تعديل البيانات</button></div>${callHtml}${colBtn}</div>`;
     }).join('')||'<p>لا توجد شركات بعد.</p>'}</div>
     <div class="bar"><button class="pri" data-act="add">إضافة بيانات شركة جديدة</button>
     <button data-act="del">${deleting?'إلغاء الحذف':'حذف شركة'}</button>
     <button data-act="backup">حفظ نسخة احتياطية (JSON)</button>
     <button data-act="restore">استعادة نسخة</button>
     <button data-act="receipts">المبالغ المستلمة</button></div>
-    <h1 style="font-size:1.2rem">القيمة الكلية للشركات</h1>
-    <div class="tot"><div>المدفوع<b>${money(sum.p)}</b></div><div>المبالغ المستلمة<b>${money(total())}</b></div><div>المتبقي<b>${money(sum.p-total())}</b></div><div>إجمالي قيمة الأشهر<b>${money(sum.p+sum.l)}</b></div></div>`;
+    <h1 style="font-size:1.2rem">القيمة الكلية للشركات (داخل التحصيل)</h1>
+    <div class="tot"><div>المدفوع<b>${money(sumIn.p)}</b></div><div>المبالغ المستلمة<b>${money(total())}</b></div><div>المتبقي<b>${money(sumIn.p-total())}</b></div><div>إجمالي قيمة الأشهر<b>${money(sumIn.p+sumIn.l)}</b></div></div>
+    <div class="out-tot-box">
+      <h2>مبالغ خارج التحصيل (${outList.length} شركة)</h2>
+      <div class="out-tot-grid">
+        <div>المدفوع<b>${money(sumOut.p)}</b></div>
+        <div>المتبقي<b>${money(sumOut.l)}</b></div>
+        <div>الإجمالي<b>${money(sumOut.p+sumOut.l)}</b></div>
+      </div>
+    </div>`;
     return;
   }
   const r=calc(c);
-  const cols=[['اسم الموظف',c.emp],['رقم القانون',c.law],['رقم الملف',c.file],['الشؤون',c.shoon],['الداخلية',c.dakhl],['القيمة الشهرية',money(c.fee)],['انتهاء الرخصة',dmy(c.exp)],['المدة المتبقية',r.days+' يوم'],['الأشهر المتبقية',r.n]];
+  const cols=[['اسم الموظف',c.emp],['رقم التلفون',c.law],['رقم الملف',c.file],['الشؤون',c.shoon],['الداخلية',c.dakhl],['القيمة الشهرية',money(c.fee)],['انتهاء الرخصة',dmy(c.exp)],['المدة المتبقية',r.days+' يوم'],['الأشهر المتبقية',r.n]];
   app.innerHTML=`${topBar}<button class="pri" data-act="home">رجوع للشاشة الرئيسية</button><h1>${esc(c.name)}</h1>${warn}
   <div class="scroll"><table><tr>${cols.map(x=>`<th>${x[0]}</th>`).join('')}</tr><tr>${cols.map(x=>`<td>${esc(x[1])}</td>`).join('')}</tr></table></div>
   <div class="year"><button data-year="-1">‹</button>${year}<button data-year="1">›</button></div>
@@ -593,7 +594,16 @@ function form(c){
       fee:Number(getVal('fee'))||0,
       exp:expISO
     };
-    if(c)Object.assign(c,o);else{const x={...o,id:String(Date.now()),paid:{},notes:''};list.push(x);view=x.id;year=firstYear(x);}
+    if(c){
+      Object.assign(c,o);
+      markCompanyChanged(c);
+    }else{
+      const x={...o,id:String(Date.now()),paid:{},notes:'',outOfCollection:false};
+      list.push(x);
+      markCompanyChanged(x);
+      view=x.id;
+      year=firstYear(x);
+    }
     save();closeModal();render();scrollTo(0,0);
   };
   openModal();
@@ -644,7 +654,7 @@ function clean(data){
     if(!x||typeof x.name!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(x.exp))throw 0;
     const paid={};
     for(const [k,v] of Object.entries(x.paid||{}))if(/^\d{4}-\d{2}$/.test(k))paid[k]=Number(v)||0;
-    return {id:String(Date.now()+i),name:x.name.trim(),emp:String(x.emp||''),law:String(x.law||''),file:String(x.file||''),shoon:String(x.shoon||''),dakhl:String(x.dakhl||''),fee:Number(x.fee)||0,exp:x.exp,notes:String(x.notes||''),paid};
+    return {id:String(Date.now()+i),name:x.name.trim(),emp:String(x.emp||''),law:String(x.law||''),file:String(x.file||''),shoon:String(x.shoon||''),dakhl:String(x.dakhl||''),fee:Number(x.fee)||0,exp:x.exp,notes:String(x.notes||''),paid,outOfCollection:Boolean(x.outOfCollection)};
   });
 }
 
@@ -669,26 +679,36 @@ function restore(){
   input.click();
 }
 
-function clearCompanyUpdatedBadge(c){
-  if(!c)return;
-  const n=String(c.name||'').trim();
-  if(changedCompanyNames.has(n)){
-    changedCompanyNames.delete(n);
-    saveChangedNames();
+app.oninput=ev=>{
+  if(!ev.target.matches('[data-notes]'))return;
+  const c=list.find(x=>x.id===view);
+  if(c){
+    c.notes=ev.target.value;
+    markCompanyChanged(c);
+    save();
   }
-}
-
-app.oninput=ev=>{if(!ev.target.matches('[data-notes]'))return;const c=list.find(x=>x.id===view);if(c){c.notes=ev.target.value;save();}};
+};
 app.onclick=ev=>{
+  if(ev.target.closest('[data-call-stop]'))return;
   const b=ev.target.closest('button');
   if(b){
-    const {open,editCo,act,month,year:step}=b.dataset;
+    const {open,editCo,toggleCol,act,month,year:step}=b.dataset;
     if(act==='lock'){setSessionUnlocked(false);render();return;}
     if(act==='pass'){changePassDialog();return;}
     if(act==='cloud-up'){uploadToCloud();return;}
     if(act==='cloud-down'){pullFromCloud(false);return;}
     if(act==='cloud-cfg'){cloudCfgDialog();return;}
     if(editCo){const target=list.find(x=>x.id===editCo);if(target)return form(target);}
+    if(toggleCol){
+      const target=list.find(x=>x.id===toggleCol);
+      if(target){
+        target.outOfCollection=!target.outOfCollection;
+        markCompanyChanged(target);
+        save();
+        render();
+      }
+      return;
+    }
     const c=list.find(x=>x.id===(open||view));
     if(open){if(deleting)return confirmDelete(c);clearCompanyUpdatedBadge(c);view=open;year=firstYear(c);}
     else if(act==='receipts')return showReceipts();
@@ -699,7 +719,13 @@ app.onclick=ev=>{
     else if(act==='del')deleting=!deleting;
     else if(act==='home')view=null;
     else if(step)year+=Number(step);
-    else if(month&&c){c.paid=c.paid||{};if(Object.prototype.hasOwnProperty.call(c.paid,month))delete c.paid[month];else c.paid[month]=Number(c.fee)||0;save();}
+    else if(month&&c){
+      c.paid=c.paid||{};
+      if(Object.prototype.hasOwnProperty.call(c.paid,month))delete c.paid[month];
+      else c.paid[month]=Number(c.fee)||0;
+      markCompanyChanged(c);
+      save();
+    }
     render();
     if(open||act==='home')scrollTo(0,0);
     return;
